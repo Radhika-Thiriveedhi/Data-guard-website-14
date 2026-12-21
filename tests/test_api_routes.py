@@ -22,3 +22,11 @@ def test_health_and_overview_api_endpoints(tmp_path):
         resp = client.get(route)
         assert resp.status_code == 200
         assert resp.get_json()["ok"] is True
+
+
+def test_missing_scan_api_returns_404(tmp_path):
+    client = _make_client(tmp_path)
+    for route in ("/api/scans/4242", "/api/scans/4242/findings", "/api/scans/4242/columns"):
+        resp = client.get(route)
+        assert resp.status_code == 404
+        assert resp.get_json()["ok"] is False
