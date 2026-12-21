@@ -118,3 +118,12 @@ def api_diagnostics():
     from scanner.diagnostics import summarize_builtin_coverage
 
     return jsonify({"ok": True, "coverage": summarize_builtin_coverage()})
+
+
+@api_bp.route("/analytics/exposure")
+def api_workspace_exposure():
+    """Return workspace-wide PII exposure density and category analytics."""
+    from scanner.exposure_analytics import summarize_workspace_exposure
+
+    metrics = ScanModel.get_dashboard_metrics()
+    return jsonify({"ok": True, "exposure": summarize_workspace_exposure(metrics)})
