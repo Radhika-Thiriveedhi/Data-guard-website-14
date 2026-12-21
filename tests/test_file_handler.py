@@ -31,3 +31,9 @@ def test_purge_stale_uploads_zero_age(tmp_path):
     removed = purge_stale_uploads(tmp_path, max_age_minutes=0)
     assert removed >= 1
     assert not stale.exists()
+
+
+def test_sanitize_csv_cell_keeps_safe_strings():
+    from utils.security import sanitize_csv_cell
+    assert sanitize_csv_cell("normal value") == "normal value"
+    assert sanitize_csv_cell("=SUM(A1)").startswith("'")
