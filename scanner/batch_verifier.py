@@ -27,3 +27,15 @@ def inspect_csv_structure(text: str) -> Dict[str, object]:
         "row_count": len(data_rows),
         "ragged_rows": ragged,
     }
+
+
+def inspect_txt_lines(text: str) -> Dict[str, object]:
+    """Count total, blank, and non-empty lines for plain-text screening readiness."""
+    lines = (text or "").splitlines()
+    non_empty = [ln for ln in lines if ln.strip()]
+    return {
+        "total_lines": len(lines),
+        "non_empty_lines": len(non_empty),
+        "blank_lines": len(lines) - len(non_empty),
+        "has_content": len(non_empty) > 0,
+    }
