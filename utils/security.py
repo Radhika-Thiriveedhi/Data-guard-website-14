@@ -63,6 +63,7 @@ def apply_security_headers(response: Response) -> Response:
     """Attach defensive HTTP headers to every response."""
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
     response.headers.setdefault(
         "Permissions-Policy", "geolocation=(), camera=(), microphone=()"
