@@ -65,3 +65,23 @@ def calculate_duplicate_recurrence(duplicate_count: int, total_findings: int) ->
     total = max(0, int(total_findings))
     ratio = round((dups / total) * 100.0, 1) if total > 0 else 0.0
     return {"duplicate_groups": dups, "recurrence_pct": min(100.0, ratio)}
+
+
+def summarize_workspace_exposure(metrics: Dict[str, Any]) -> Dict[str, Any]:
+    """Build a structured workspace exposure analytics snapshot from dashboard metrics."""
+    totals = metrics.get("category_totals", {})
+    breakdown = compute_category_breakdown(totals)
+    total_scans = int(metrics.get("total_scans", 0))
+    high_files = int(metrics.get("high_risk_files", 0))
+    high_rate = round((high_files / total_scans) * 100.0, 1) if total_scans > 0 else 0.0
+    return {
+        "total_scans": total_scans,
+        "total_findings": int(metrics.get("total_findings", 0)),
+        "avg_risk_score": float(metrics.get("avg_risk_score", 0.0)),
+        "high_risk_rate_pct": high_rate,
+        "category_breakdown": breakdown,
+        "duplicate_recurrence": calculate_duplicate_recurrence(
+            int(totals.get("duplicates", 0)),
+            int(metrics.get("total_findings", 0)),
+        ),
+    }
