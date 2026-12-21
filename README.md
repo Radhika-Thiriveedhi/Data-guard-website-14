@@ -104,3 +104,9 @@ DataGuard never stores raw sensitive values in SQLite scan history, UI findings 
 - `GET /api/health` & `GET /api/diagnostics`
 - `GET /api/metrics/overview` & `GET /api/scans`
 - See [docs/API_REFERENCE.md](docs/API_REFERENCE.md) for payload schemas.
+
+## Documentation Index
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Security Controls](docs/SECURITY.md)
+- [Testing Guide](docs/TESTING_GUIDE.md)
