@@ -39,3 +39,21 @@ def test_hotspot_ranking_and_recurrence():
     assert len(hotspots) == 1
     assert hotspots[0]["column_name"] == "Email"
     assert calculate_duplicate_recurrence(2, 4)["recurrence_pct"] == 50.0
+
+
+def test_exposure_api_endpoints(tmp_path):
+    class Cfg(TestConfig):
+        INSTANCE_DIR = tmp_path / "inst"
+        DATABASE_PATH = INSTANCE_DIR / "exp.db"
+        UPLOAD_FOLDER = tmp_path / "up"
+        REPORT_FOLDER = tmp_path / "rep"
+    client = create_app(Cfg).test_client()
+    tok = re.search(rb'name="csrf_token"\s+value="([^"]+)"', client.get("/upload").data).group(1).decode()
+    client.post("/upload", data={"csrf_token": tok, "file": (io.BytesIO(b"Name,Email\nA,a@b.com\n"), "e.csv")}, content_type="multipart/form-data")
+    ws = client.get("/api/analytics/exposure").get_json()
+    assert ws["ok"] is True
+    assert ws["exposure"]["total_scans"] == 1
+    sid = client.get("/api/scans").get_json()["scans"][0]["id"]
+    scan_exp = client.get(f"/api/scans/{sid}/exposure").get_json()
+    assert scan_exp["ok"] is True
+    assert scan_exp["exposure"]["density"]["findings"] == 1
