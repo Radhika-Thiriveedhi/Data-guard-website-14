@@ -76,3 +76,19 @@ def api_get_scan(scan_id: int):
         if key in scan
     }
     return jsonify({"ok": True, "scan": summary_payload})
+
+
+@api_bp.route("/scans/<int:scan_id>/findings")
+def api_get_scan_findings(scan_id: int):
+    """Return filtered masked findings for an existing scan."""
+    scan, err = _load_scan_or_404(scan_id)
+    if err is not None:
+        return err
+    findings = ScanModel.get_findings(
+        scan_id=scan["id"],
+        category=request.args.get("category", "").strip(),
+        risk_level=request.args.get("risk", "").strip(),
+        duplicates_only=request.args.get("duplicates", "") == "1",
+        search=request.args.get("q", "").strip(),
+    )
+    return jsonify({"ok": True, "scan_uid": scan["scan_uid"], "count": len(findings), "findings": findings})
