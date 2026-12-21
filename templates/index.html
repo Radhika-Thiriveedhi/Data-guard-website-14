@@ -71,34 +71,10 @@
 </section>
 
 <div class="row g-3 mb-4">
-  <div class="col-md-3 col-sm-6">
-    <div class="dg-kpi-card dg-kpi-accent-pine">
-      <div class="dg-kpi-label">Files Screened</div>
-      <div class="dg-kpi-value">{{ metrics.total_scans }}</div>
-      <div class="dg-kpi-note">Recorded locally in SQLite</div>
-    </div>
-  </div>
-  <div class="col-md-3 col-sm-6">
-    <div class="dg-kpi-card dg-kpi-accent-amber">
-      <div class="dg-kpi-label">Sensitive Matches</div>
-      <div class="dg-kpi-value">{{ metrics.total_findings }}</div>
-      <div class="dg-kpi-note">Masked before storage</div>
-    </div>
-  </div>
-  <div class="col-md-3 col-sm-6">
-    <div class="dg-kpi-card dg-kpi-accent-crimson">
-      <div class="dg-kpi-label">High-Risk Files</div>
-      <div class="dg-kpi-value">{{ metrics.high_risk_files }}</div>
-      <div class="dg-kpi-note">Require cleanup before export</div>
-    </div>
-  </div>
-  <div class="col-md-3 col-sm-6">
-    <div class="dg-kpi-card dg-kpi-accent-sage">
-      <div class="dg-kpi-label">Active Custom Rules</div>
-      <div class="dg-kpi-value">{{ rules_count }}</div>
-      <div class="dg-kpi-note">Company-specific regex patterns</div>
-    </div>
-  </div>
+  {{ kpi_card("Files Screened", metrics.total_scans, "Recorded locally in SQLite", "pine") }}
+  {{ kpi_card("Sensitive Matches", metrics.total_findings, "Masked before storage", "amber") }}
+  {{ kpi_card("High-Risk Files", metrics.high_risk_files, "Require cleanup before export", "crimson") }}
+  {{ kpi_card("Active Custom Rules", rules_count, "Company-specific regex patterns", "sage") }}
 </div>
 
 <div class="row g-4">
