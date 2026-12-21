@@ -249,3 +249,10 @@ def test_sample_dataset_scan_route_works(client):
     resp = test_client.post("/upload/sample/sample_customers.csv", data={"csrf_token": token}, follow_redirects=True)
     assert resp.status_code == 200
     assert test_client.get("/api/scans").get_json()["count"] == 1
+
+
+def test_disallowed_sample_dataset_redirects(client):
+    test_client, _cfg = client
+    token = _extract_csrf(test_client.get("/upload").data)
+    resp = test_client.post("/upload/sample/../../etc/passwd", data={"csrf_token": token})
+    assert resp.status_code in (302, 404)
