@@ -30,3 +30,8 @@ def test_plus_addressed_and_subdomain_emails():
     from scanner.email_detector import detect_emails
     hits = detect_emails("send to ops+alerts@mail.company.org for triage")
     assert [h["value"] for h in hits] == ["ops+alerts@mail.company.org"]
+
+
+def test_ignores_invalid_at_mentions():
+    from scanner.email_detector import detect_emails
+    assert detect_emails("ping @channel without domain") == []
