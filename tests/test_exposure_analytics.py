@@ -67,3 +67,11 @@ def test_missing_scan_exposure_returns_404(tmp_path):
         REPORT_FOLDER = tmp_path / "rep2"
     resp = create_app(Cfg).test_client().get("/api/scans/8888/exposure")
     assert resp.status_code == 404
+
+
+def test_empty_workspace_exposure_safe_zeros():
+    from scanner.exposure_analytics import summarize_workspace_exposure
+    res = summarize_workspace_exposure({"total_scans": 0, "total_findings": 0, "category_totals": {}})
+    assert res["high_risk_rate_pct"] == 0.0
+    assert res["alert_band"] == "Clear"
+    assert all(row["share_pct"] == 0.0 for row in res["category_breakdown"])
