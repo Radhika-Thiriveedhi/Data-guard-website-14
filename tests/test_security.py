@@ -48,3 +48,10 @@ def test_audit_environment_config_flags_weak_secret():
     assert report["csrf_enabled"] is True
     assert report["weak_secret_warning"] is True
     assert report["max_content_mb"] == 10.0
+
+
+def test_security_headers_include_coop(tmp_path):
+    client, _cfg = _sec_client(tmp_path, "coop")
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
