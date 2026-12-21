@@ -103,3 +103,10 @@ def analyze_overall_risk(
         "affected_rows_pct": affected_rows_pct,
         "recommendations": recommendations,
     }
+
+RISK_TIER_WEIGHTS = {"Clean": 0, "Low": 1, "Medium": 2, "High": 3}
+
+
+def get_risk_tier_weight(level: str) -> int:
+    """Return numeric sort weight for a risk level label."""
+    return RISK_TIER_WEIGHTS.get((level or "").strip().capitalize(), 0)
