@@ -24,3 +24,14 @@ def test_boosts_confidence_when_column_hint_is_email():
     hits = detect_emails("priya@gmail.com", column_hint="Customer Email")
     assert len(hits) == 1
     assert hits[0]["confidence"] >= 96
+
+
+def test_plus_addressed_and_subdomain_emails():
+    from scanner.email_detector import detect_emails
+    hits = detect_emails("send to ops+alerts@mail.company.org for triage")
+    assert [h["value"] for h in hits] == ["ops+alerts@mail.company.org"]
+
+
+def test_ignores_invalid_at_mentions():
+    from scanner.email_detector import detect_emails
+    assert detect_emails("ping @channel without domain") == []
