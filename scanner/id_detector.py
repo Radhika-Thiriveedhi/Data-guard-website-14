@@ -80,7 +80,7 @@ BUILTIN_ID_PATTERNS = (
     {
         "rule_name": "Labeled National / Passport ID",
         "regex": re.compile(
-            r"(?i)\b(?:passport|national_id|tax_id|ssn|dl_no|license_no)\s*[:=]\s*([A-Z0-9\-]{5,20})\b"
+            r"(?i)\b(?:passport|national_id|tax_id|ssn|dl_no|permit_no|badge_no)\s*[:=]\s*([A-Z0-9\-]{5,20})\b"
         ),
         "risk_level": "High",
         "confidence": 92,
