@@ -57,3 +57,13 @@ def test_exposure_api_endpoints(tmp_path):
     scan_exp = client.get(f"/api/scans/{sid}/exposure").get_json()
     assert scan_exp["ok"] is True
     assert scan_exp["exposure"]["density"]["findings"] == 1
+
+
+def test_missing_scan_exposure_returns_404(tmp_path):
+    class Cfg(TestConfig):
+        INSTANCE_DIR = tmp_path / "inst2"
+        DATABASE_PATH = INSTANCE_DIR / "exp2.db"
+        UPLOAD_FOLDER = tmp_path / "up2"
+        REPORT_FOLDER = tmp_path / "rep2"
+    resp = create_app(Cfg).test_client().get("/api/scans/8888/exposure")
+    assert resp.status_code == 404
