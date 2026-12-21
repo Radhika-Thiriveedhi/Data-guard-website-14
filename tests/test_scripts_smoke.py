@@ -6,3 +6,10 @@ from scripts.check_quality import find_duplicate_windows, run_hygiene_checks
 def test_static_hygiene_checks_are_clean():
     assert run_hygiene_checks() == []
     assert find_duplicate_windows({".html"}, 35) == 0
+
+
+def test_platform_smoke_runner_succeeds():
+    from scripts.verify_platform import run_smoke_verification
+    res = run_smoke_verification()
+    assert res["ok"] is True
+    assert res["total_findings"] >= 2
