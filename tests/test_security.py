@@ -62,3 +62,13 @@ def test_default_upload_purges_staging_directory(tmp_path):
     tok = re.search(rb'name="csrf_token"\s+value="([^"]+)"', client.get("/upload").data).group(1).decode()
     client.post("/upload", data={"csrf_token": tok, "file": (io.BytesIO(b"A,Email\nBob,bob@example.com\n"), "tmp.csv")}, content_type="multipart/form-data")
     assert list(cfg.UPLOAD_FOLDER.glob("*")) == []
+
+
+def test_manual_purge_staged_upload_route(tmp_path):
+    client, cfg = _sec_client(tmp_path, "purge_manual")
+    tok = re.search(rb'name="csrf_token"\s+value="([^"]+)"', client.get("/upload").data).group(1).decode()
+    client.post("/upload", data={"csrf_token": tok, "retention_policy": "stage_15m", "file": (io.BytesIO(b"A,Email\nBob,bob@example.com\n"), "tmp2.csv")}, content_type="multipart/form-data")
+    sid = client.get("/api/scans").get_json()["scans"][0]["id"]
+    resp = client.post(f"/scan/{sid}/purge-upload", data={"csrf_token": tok}, follow_redirects=True)
+    assert resp.status_code == 200
+    assert list(cfg.UPLOAD_FOLDER.glob("*")) == []
