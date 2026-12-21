@@ -19,3 +19,9 @@ def test_inspect_txt_lines_counts_empty_vs_populated():
     assert stats["total_lines"] == 3
     assert stats["non_empty_lines"] == 2
     assert stats["blank_lines"] == 1
+
+
+def test_inspect_csv_empty_input():
+    res = inspect_csv_structure("   ")
+    assert res["valid"] is False
+    assert res["row_count"] == 0
