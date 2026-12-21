@@ -11,3 +11,8 @@
 - `GET /api/scans/<id>/columns` — Column sensitivity profiles.
 - `GET /api/diagnostics` — Built-in detector rule inventory.
 - `POST /api/test-rule` — Dry-run custom regex matcher (CSRF required).
+
+## Exposure Analytics Endpoints
+
+- `GET /api/analytics/exposure` — Workspace-wide exposure breakdown & density snapshot.
+- `GET /api/scans/<id>/exposure` — Per-scan density and hotspot ranking.
