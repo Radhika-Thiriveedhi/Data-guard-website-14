@@ -38,3 +38,9 @@ def test_fingerprint_is_deterministic_and_irreversible():
     fp2 = fingerprint_value("  ravi@gmail.com ", pepper="test-pepper")
     assert fp1 == fp2
     assert "ravi" not in fp1
+
+
+def test_short_fingerprint_clamping():
+    from scanner.data_masker import short_fingerprint
+    assert short_fingerprint("abcdef1234567890", 8) == "ABCDEF12"
+    assert short_fingerprint("ab", 1) == "AB"
