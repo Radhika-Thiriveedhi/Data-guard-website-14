@@ -63,8 +63,33 @@ def apply_security_headers(response: Response) -> Response:
     """Attach defensive HTTP headers to every response."""
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
     response.headers.setdefault(
         "Permissions-Policy", "geolocation=(), camera=(), microphone=()"
     )
     return response
+
+from urllib.parse import urlparse
+
+
+def is_safe_redirect_url(target: str) -> bool:
+    """Validate that a redirect target stays strictly relative on the local origin."""
+    cleaned = (target or "").strip()
+    if not cleaned or cleaned.startswith("//") or "\\" in cleaned:
+        return False
+    parsed = urlparse(cleaned)
+    return not parsed.scheme and not parsed.netloc and cleaned.startswith("/")
+
+
+def audit_environment_config(config_obj) -> dict:
+    """Inspect runtime Flask configuration flags for hardening readiness."""
+    secret = str(config_obj.get("SECRET_KEY", ""))
+    weak_secret = len(secret) < 16 or "not-for-production" in secret or "dev" in secret.lower()
+    return {
+        "csrf_enabled": bool(config_obj.get("CSRF_ENABLED", False)),
+        "testing": bool(config_obj.get("TESTING", False)),
+        "debug": bool(config_obj.get("DEBUG", False)),
+        "max_content_mb": round(int(config_obj.get("MAX_CONTENT_LENGTH", 0)) / (1024 * 1024), 2),
+        "weak_secret_warning": weak_secret,
+    }
