@@ -30,3 +30,11 @@ def health_check():
             "config_posture": audit,
         }
     )
+
+
+@api_bp.route("/metrics/overview")
+def api_metrics_overview():
+    """Return aggregate privacy dashboard telemetry as JSON."""
+    metrics = ScanModel.get_dashboard_metrics()
+    rules = CustomRuleModel.list_rules(active_only=True)
+    return jsonify({"ok": True, "metrics": metrics, "active_rules_count": len(rules)})
