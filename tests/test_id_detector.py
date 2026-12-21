@@ -28,3 +28,9 @@ def test_detects_token_prefixes_and_custom_rules():
     hits = detect_ids(f"Owner EMP-10241 token {synthetic_token}", custom_rules=custom_rules)
     categories = {h["category"] for h in hits}
     assert categories == {"id", "custom"}
+
+
+def test_detects_labeled_permit_and_passport_ids():
+    hits = detect_ids('passport=AB12345X permit_no=PER90812 dl_no=DL445566')
+    matched = [h['value'] for h in hits if h['rule_name'] == 'Labeled National / Passport ID']
+    assert len(matched) == 3
