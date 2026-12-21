@@ -22,3 +22,9 @@ def test_custom_rule_lifecycle_and_dashboard_metrics(tmp_path):
         assert CustomRuleModel.delete_rule(rule_id) is True
         metrics = ScanModel.get_dashboard_metrics()
         assert metrics["total_scans"] == 0
+
+
+def test_delete_missing_scan_returns_false(tmp_path):
+    app = _model_app(tmp_path, "missing")
+    with app.app_context():
+        assert ScanModel.delete_scan(99999) is False
