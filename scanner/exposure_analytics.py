@@ -17,3 +17,19 @@ def compute_category_breakdown(category_totals: Dict[str, int]) -> List[Dict[str
         share = round((count / total) * 100.0, 1) if total > 0 else 0.0
         rows.append({"category": cat, "count": count, "share_pct": share})
     return sorted(rows, key=lambda item: (-int(item["count"]), str(item["category"])))
+
+
+def compute_row_exposure_density(total_findings: int, row_count: int) -> Dict[str, Any]:
+    """Calculate average findings per row and qualitative exposure band."""
+    safe_rows = max(1, int(row_count))
+    findings = max(0, int(total_findings))
+    density = round(findings / safe_rows, 3)
+    if findings == 0:
+        band = "None"
+    elif density >= 1.0:
+        band = "Critical"
+    elif density >= 0.35:
+        band = "Elevated"
+    else:
+        band = "Low"
+    return {"findings": findings, "row_count": safe_rows, "density_per_row": density, "band": band}
