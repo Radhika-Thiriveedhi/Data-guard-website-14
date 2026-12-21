@@ -107,3 +107,10 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+
+.dg-mask-chip {
+  border: 1px solid var(--dg-border);
+  word-break: break-word;
+}
+/* dg-mask-chip-outline */
