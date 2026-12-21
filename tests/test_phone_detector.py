@@ -22,3 +22,9 @@ def test_accepts_standalone_10_digit_in_phone_column():
     hits = detect_phones("9123456780", column_hint="Phone")
     assert len(hits) == 1
     assert hits[0]["confidence"] >= 95
+
+
+def test_detects_formatted_international_numbers():
+    from scanner.phone_detector import detect_phones
+    hits = detect_phones("Desk: +91 98765 43210 | Backup: +1 (415) 555-0198")
+    assert len(hits) == 2
