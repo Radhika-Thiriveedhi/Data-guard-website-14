@@ -111,3 +111,12 @@ def classify_workspace_alert_band(high_risk_rate_pct: float) -> str:
     if rate >= 15.0:
         return "Watch"
     return "Clear"
+
+
+def summarize_multi_type_columns(column_profiles: List[Dict[str, Any]]) -> List[str]:
+    """List names of columns triggering more than one sensitive category."""
+    return sorted(
+        str(col.get("column_name", ""))
+        for col in column_profiles
+        if col.get("is_multi_type")
+    )
