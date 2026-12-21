@@ -110,3 +110,11 @@ def api_list_rules():
     active_only = request.args.get("active", "") == "1"
     rules = CustomRuleModel.list_rules(active_only=active_only)
     return jsonify({"ok": True, "count": len(rules), "rules": rules})
+
+
+@api_bp.route("/diagnostics")
+def api_diagnostics():
+    """Expose deterministic rule coverage diagnostics as JSON."""
+    from scanner.diagnostics import summarize_builtin_coverage
+
+    return jsonify({"ok": True, "coverage": summarize_builtin_coverage()})
