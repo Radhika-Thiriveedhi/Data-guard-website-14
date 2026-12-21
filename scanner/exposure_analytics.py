@@ -100,3 +100,13 @@ def summarize_scan_exposure(scan: Dict[str, Any]) -> Dict[str, Any]:
             int(scan.get("total_findings", 0)),
         ),
     }
+
+
+def classify_workspace_alert_band(high_risk_rate_pct: float) -> str:
+    """Classify workspace exposure level by high-risk dataset share."""
+    rate = float(high_risk_rate_pct)
+    if rate >= 50.0:
+        return "Action-Required"
+    if rate >= 15.0:
+        return "Watch"
+    return "Clear"
