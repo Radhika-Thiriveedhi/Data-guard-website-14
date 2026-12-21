@@ -127,3 +127,14 @@ def api_workspace_exposure():
 
     metrics = ScanModel.get_dashboard_metrics()
     return jsonify({"ok": True, "exposure": summarize_workspace_exposure(metrics)})
+
+
+@api_bp.route("/scans/<int:scan_id>/exposure")
+def api_scan_exposure(scan_id: int):
+    """Return single-scan exposure density and hotspot analytics."""
+    from scanner.exposure_analytics import summarize_scan_exposure
+
+    scan, err = _load_scan_or_404(scan_id)
+    if err is not None:
+        return err
+    return jsonify({"ok": True, "exposure": summarize_scan_exposure(scan)})
