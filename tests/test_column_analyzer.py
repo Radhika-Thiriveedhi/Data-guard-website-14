@@ -29,3 +29,8 @@ def test_column_analyzer_ranks_higher_hits_first():
     ]
     ranked = {p["column_name"]: p for p in analyze_columns(["Notes", "Token"], findings, total_rows=2, file_type="csv")}
     assert ranked["Token"]["risk_score"] > ranked["Notes"]["risk_score"]
+
+
+def test_column_analyzer_handles_empty_findings():
+    ranked = analyze_columns(["ColA", "ColB"], [], total_rows=0, file_type="csv")
+    assert all(not r["is_sensitive"] for r in ranked)
