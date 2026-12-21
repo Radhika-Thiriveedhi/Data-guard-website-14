@@ -1,0 +1,15 @@
+"""Unit tests for column sensitivity scoring and multi-type flags."""
+
+from scanner.column_analyzer import analyze_columns
+
+
+def test_column_analyzer_scores_sensitive_vs_clean_headers():
+    findings = [
+        {"column_name": "Email", "category": "email", "risk_level": "High", "row_number": 1},
+        {"column_name": "Email", "category": "phone", "risk_level": "Medium", "row_number": 2},
+    ]
+    profiles = analyze_columns(["Name", "Email"], findings, total_rows=2, file_type="csv")
+    by_col = {p["column_name"]: p for p in profiles}
+    assert by_col["Email"]["is_sensitive"] is True
+    assert by_col["Email"]["is_multi_type"] is True
+    assert by_col["Name"]["findings_count"] == 0
