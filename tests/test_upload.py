@@ -213,3 +213,31 @@ def test_rejects_unsupported_extension_cleanly(client):
     )
     assert resp.status_code == 200
     assert b"Unsupported file extension" in resp.data
+
+
+def test_json_summary_download_contains_masked_values(client):
+    test_client, _cfg = client
+    token = _extract_csrf(test_client.get("/upload").data)
+    test_client.post(
+        "/upload",
+        data={"csrf_token": token, "file": (io.BytesIO(b"Name,Email\nNeha,neha@example.com\n"), "contacts.csv")},
+        content_type="multipart/form-data",
+    )
+    scan_id = test_client.get("/api/scans").get_json()["scans"][0]["id"]
+    js = test_client.get(f"/reports/{scan_id}/json")
+    assert js.status_code == 200
+    assert b"neha@example.com" not in js.data
+
+
+def test_txt_upload_export_strips_raw_secret(client):
+    test_client, _cfg = client
+    token = _extract_csrf(test_client.get("/upload").data)
+    test_client.post(
+        "/upload",
+        data={"csrf_token": token, "file": (io.BytesIO(b"password=SuperSecret99\n"), "notes.txt")},
+        content_type="multipart/form-data",
+    )
+    scan_id = test_client.get("/api/scans").get_json()["scans"][0]["id"]
+    masked = test_client.get(f"/reports/{scan_id}/masked")
+    assert masked.status_code == 200
+    assert b"SuperSecret99" not in masked.data
