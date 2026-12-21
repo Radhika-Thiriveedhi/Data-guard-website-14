@@ -46,3 +46,17 @@ def test_api_inspects_completed_scan(tmp_path):
     sid = scans[0]["id"]
     assert client.get(f"/api/scans/{sid}").get_json()["scan"]["total_findings"] == 1
     assert client.get(f"/api/scans/{sid}/findings").get_json()["count"] == 1
+
+
+def test_api_columns_endpoint_returns_list(tmp_path):
+    client = _make_client(tmp_path)
+    page = client.get("/upload").data
+    token = re.search(rb'name="csrf_token"\s+value="([^"]+)"', page).group(1).decode()
+    client.post(
+        "/upload",
+        data={"csrf_token": token, "file": (io.BytesIO(b"Owner,Phone\nMia,9811223344\n"), "phones.csv")},
+        content_type="multipart/form-data",
+    )
+    sid = client.get("/api/scans").get_json()["scans"][0]["id"]
+    cols = client.get(f"/api/scans/{sid}/columns").get_json()["columns"]
+    assert any(c["column_name"] == "Phone" and c["findings_count"] >= 1 for c in cols)
