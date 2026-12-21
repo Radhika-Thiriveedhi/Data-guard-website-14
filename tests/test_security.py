@@ -72,3 +72,16 @@ def test_manual_purge_staged_upload_route(tmp_path):
     resp = client.post(f"/scan/{sid}/purge-upload", data={"csrf_token": tok}, follow_redirects=True)
     assert resp.status_code == 200
     assert list(cfg.UPLOAD_FOLDER.glob("*")) == []
+
+
+def test_safe_join_directory_blocks_escape(tmp_path):
+    from utils.security import safe_join_directory
+    resolved = safe_join_directory(tmp_path, "../escape.txt")
+    assert resolved.parent == tmp_path.resolve()
+    assert resolved.name == "escape.txt"
+
+
+def test_safe_join_directory_allows_clean_child(tmp_path):
+    from utils.security import safe_join_directory
+    resolved = safe_join_directory(tmp_path, "report.pdf")
+    assert resolved.parent == tmp_path.resolve()
