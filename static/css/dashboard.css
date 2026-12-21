@@ -108,3 +108,8 @@
   border-bottom: 1px solid var(--dg-border);
   padding: 0.65rem 0;
 }
+
+
+.dg-kpi-card:hover {
+  border-color: var(--dg-pine-border);
+}
