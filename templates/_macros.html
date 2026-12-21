@@ -7,3 +7,40 @@
   </div>
 </div>
 {% endmacro %}
+
+{% macro scan_context_bar(scan, active_tab="summary", show_purge=False) %}
+<div class="dg-context-subbar">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="font-mono small fw-semibold text-muted">{{ scan.scan_uid }}</span>
+      <span class="fw-bold">{{ scan.original_filename }}</span>
+      <span class="dg-badge {{ scan.risk_level | risk_badge_class }}">{{ scan.risk_level }} Risk</span>
+      {% if show_purge %}
+        {% if scan.upload_purged %}
+          <span class="dg-badge dg-badge-low">Raw Upload Purged</span>
+        {% else %}
+          <form method="post" action="{{ url_for('scan.purge_staged_upload', scan_id=scan.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-sm btn-dg-danger py-0 px-2" style="font-size: 0.76rem;">Purge Temp File Now</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('scan.scan_results', scan_id=scan.id) }}" class="btn btn-sm {{ 'btn-dg-primary' if active_tab == 'summary' else 'btn-dg-secondary' }}">Summary</a>
+      <a href="{{ url_for('preview.data_preview', scan_id=scan.id) }}" class="btn btn-sm {{ 'btn-dg-primary' if active_tab == 'preview' else 'btn-dg-secondary' }}">Masked Preview</a>
+      <a href="{{ url_for('scan.risk_details', scan_id=scan.id) }}" class="btn btn-sm {{ 'btn-dg-primary' if active_tab == 'details' else 'btn-dg-secondary' }}">
+        {% if active_tab == 'summary' %}Risk Details ({{ scan.total_findings }}){% else %}Risk Details{% endif %}
+      </a>
+      {% if active_tab in ('summary', 'preview') %}
+        <a href="{{ url_for('report.download_masked_data', scan_id=scan.id) }}" class="btn btn-sm btn-dg-ochre">
+          Download Masked {{ scan.file_type | upper }}
+        </a>
+      {% endif %}
+      {% if active_tab in ('summary', 'details') %}
+        <a href="{{ url_for('report.download_pdf_report', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">PDF Report</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endmacro %}
