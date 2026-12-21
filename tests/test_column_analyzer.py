@@ -13,3 +13,9 @@ def test_column_analyzer_scores_sensitive_vs_clean_headers():
     assert by_col["Email"]["is_sensitive"] is True
     assert by_col["Email"]["is_multi_type"] is True
     assert by_col["Name"]["findings_count"] == 0
+
+
+def test_column_analyzer_txt_stream():
+    profiles = analyze_columns(["Content"], [{"column_name": "Content", "category": "id", "risk_level": "High", "row_number": 1}], total_rows=3, file_type="txt")
+    assert len(profiles) == 1
+    assert profiles[0]["is_sensitive"] is True
