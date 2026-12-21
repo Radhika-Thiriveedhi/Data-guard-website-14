@@ -65,3 +65,11 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def collect_quality_report() -> dict:
+    return {
+        "issues": run_hygiene_checks(),
+        "code_dupes": find_duplicate_windows({".py", ".js", ".css"}, 20),
+        "html_dupes": find_duplicate_windows({".html"}, 35),
+    }
