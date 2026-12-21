@@ -13,3 +13,10 @@ def test_platform_smoke_runner_succeeds():
     res = run_smoke_verification()
     assert res["ok"] is True
     assert res["total_findings"] >= 2
+
+
+def test_collect_quality_report_structure():
+    from scripts.check_quality import collect_quality_report
+    rep = collect_quality_report()
+    assert rep["issues"] == []
+    assert rep["html_dupes"] == 0
