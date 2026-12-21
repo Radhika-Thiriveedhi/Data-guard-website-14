@@ -241,3 +241,11 @@ def test_txt_upload_export_strips_raw_secret(client):
     masked = test_client.get(f"/reports/{scan_id}/masked")
     assert masked.status_code == 200
     assert b"SuperSecret99" not in masked.data
+
+
+def test_sample_dataset_scan_route_works(client):
+    test_client, _cfg = client
+    token = _extract_csrf(test_client.get("/upload").data)
+    resp = test_client.post("/upload/sample/sample_customers.csv", data={"csrf_token": token}, follow_redirects=True)
+    assert resp.status_code == 200
+    assert test_client.get("/api/scans").get_json()["count"] == 1
