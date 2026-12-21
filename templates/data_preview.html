@@ -1,26 +1,9 @@
 {% extends "base.html" %}
 
+{% from "_macros.html" import scan_context_bar %}
 {% block title %}Masked Preview: {{ scan.original_filename }} — {{ app_name }}{% endblock %}
 
-{% block context_bar %}
-<div class="dg-context-subbar">
-  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <div class="d-flex flex-wrap align-items-center gap-2">
-      <span class="font-mono small fw-semibold text-muted">{{ scan.scan_uid }}</span>
-      <span class="fw-bold">{{ scan.original_filename }}</span>
-      <span class="dg-badge {{ scan.risk_level | risk_badge_class }}">{{ scan.risk_level }} Risk</span>
-    </div>
-    <div class="d-flex flex-wrap gap-2">
-      <a href="{{ url_for('scan.scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">Summary</a>
-      <a href="{{ url_for('preview.data_preview', scan_id=scan.id) }}" class="btn btn-sm btn-dg-primary">Masked Preview</a>
-      <a href="{{ url_for('scan.risk_details', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">Risk Details</a>
-      <a href="{{ url_for('report.download_masked_data', scan_id=scan.id) }}" class="btn btn-sm btn-dg-ochre">
-        Download Masked {{ scan.file_type | upper }}
-      </a>
-    </div>
-  </div>
-</div>
-{% endblock %}
+{% block context_bar %}{{ scan_context_bar(scan, active_tab="preview") }}{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
