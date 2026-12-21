@@ -28,3 +28,8 @@ def test_detects_formatted_international_numbers():
     from scanner.phone_detector import detect_phones
     hits = detect_phones("Desk: +91 98765 43210 | Backup: +1 (415) 555-0198")
     assert len(hits) == 2
+
+
+def test_ignores_short_ticket_numbers():
+    from scanner.phone_detector import detect_phones
+    assert detect_phones("Ticket 10428 closed in sprint 12") == []
