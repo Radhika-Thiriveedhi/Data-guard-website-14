@@ -30,3 +30,14 @@ def classify_retention_mode(policy_name: str) -> Dict[str, object]:
     if normalized == "stage_15m":
         return {"policy": "stage_15m", "purge_immediately": False, "retention_minutes": 15}
     return {"policy": "delete_immediately", "purge_immediately": True, "retention_minutes": 0}
+
+
+def summarize_masking_policy_coverage(mask_mode: str, retention_policy: str) -> Dict[str, object]:
+    """Combine masking mode and retention policy into an export audit header dict."""
+    mode = "redacted" if (mask_mode or "").strip().lower() == "redacted" else "partial"
+    ret = classify_retention_mode(retention_policy)
+    return {
+        "mask_mode": mode,
+        "retention_policy": ret["policy"],
+        "auto_purged": ret["purge_immediately"],
+    }
