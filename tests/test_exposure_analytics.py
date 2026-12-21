@@ -82,3 +82,13 @@ def test_single_clean_scan_exposure():
     res = summarize_scan_exposure({"scan_uid": "DG-CLEAN", "total_findings": 0, "row_count": 20, "column_profiles": []})
     assert res["density"]["band"] == "None"
     assert res["hotspots"] == []
+
+
+def test_summarize_multi_type_columns_sorted():
+    from scanner.exposure_analytics import summarize_multi_type_columns
+    cols = [
+        {"column_name": "Notes", "is_multi_type": True},
+        {"column_name": "Contact", "is_multi_type": True},
+        {"column_name": "Email", "is_multi_type": False},
+    ]
+    assert summarize_multi_type_columns(cols) == ["Contact", "Notes"]
