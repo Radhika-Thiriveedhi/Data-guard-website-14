@@ -256,3 +256,27 @@ def test_disallowed_sample_dataset_redirects(client):
     token = _extract_csrf(test_client.get("/upload").data)
     resp = test_client.post("/upload/sample/../../etc/passwd", data={"csrf_token": token})
     assert resp.status_code in (302, 404)
+
+
+def test_empty_detection_categories_warns_user(client):
+    test_client, _cfg = client
+    tok = _extract_csrf(test_client.get("/upload").data)
+    resp = test_client.post(
+        "/upload",
+        data={"csrf_token": tok, "settings_submitted": "1", "file": (io.BytesIO(b"Name\nRavi\n"), "opts.csv")},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+    assert b"Select at least one detection category" in resp.data
+
+
+def test_email_only_toggle_skips_phones(client):
+    test_client, _cfg = client
+    tok = _extract_csrf(test_client.get("/upload").data)
+    test_client.post(
+        "/upload",
+        data={"csrf_token": tok, "settings_submitted": "1", "detect_emails": "on", "file": (io.BytesIO(b"Email,Phone\na@b.com,9876543210\n"), "only_mail.csv")},
+        content_type="multipart/form-data",
+    )
+    scan = test_client.get("/api/scans").get_json()["scans"][0]
+    assert scan["email_count"] == 1 and scan["phone_count"] == 0
