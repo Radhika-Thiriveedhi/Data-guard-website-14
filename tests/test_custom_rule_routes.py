@@ -33,3 +33,17 @@ def test_dry_run_api_returns_matches(tmp_path):
     resp = client.post("/api/test-rule", headers={"X-CSRFToken": tok}, json={"pattern": r"\bPRJ-\d{3}\b", "sample_text": "Assigned PRJ-104 and PRJ-209."})
     assert resp.status_code == 200
     assert resp.get_json()["count"] == 2
+
+
+def test_dry_run_api_rejects_without_csrf(tmp_path):
+    client = _rules_client(tmp_path, "nocsrf")
+    resp = client.post("/api/test-rule", json={"pattern": r"\d+", "sample_text": "123"})
+    assert resp.status_code == 403
+
+
+def test_dry_run_api_invalid_regex_400(tmp_path):
+    client = _rules_client(tmp_path, "badregex")
+    tok = re.search(rb'name="csrf_token"\s+value="([^"]+)"', client.get("/upload").data).group(1).decode()
+    resp = client.post("/api/test-rule", headers={"X-CSRFToken": tok}, json={"pattern": "[broken", "sample_text": "abc"})
+    assert resp.status_code == 400
+    assert resp.get_json()["ok"] is False
