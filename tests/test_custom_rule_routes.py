@@ -25,3 +25,11 @@ def test_create_toggle_dry_run_and_delete_custom_rule(tmp_path):
     rid = created["id"]
     assert client.post(f"/rules/{rid}/toggle", data={"csrf_token": tok}, follow_redirects=True).status_code == 200
     assert client.post(f"/rules/{rid}/delete", data={"csrf_token": tok}, follow_redirects=True).status_code == 200
+
+
+def test_dry_run_api_returns_matches(tmp_path):
+    client = _rules_client(tmp_path, "dryrun")
+    tok = re.search(rb'name="csrf_token"\s+value="([^"]+)"', client.get("/upload").data).group(1).decode()
+    resp = client.post("/api/test-rule", headers={"X-CSRFToken": tok}, json={"pattern": r"\bPRJ-\d{3}\b", "sample_text": "Assigned PRJ-104 and PRJ-209."})
+    assert resp.status_code == 200
+    assert resp.get_json()["count"] == 2
