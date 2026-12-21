@@ -113,3 +113,9 @@
 .dg-kpi-card:hover {
   border-color: var(--dg-pine-border);
 }
+
+
+.dg-metric-tight {
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
