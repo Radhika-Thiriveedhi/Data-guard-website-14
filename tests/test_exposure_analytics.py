@@ -92,3 +92,13 @@ def test_summarize_multi_type_columns_sorted():
         {"column_name": "Email", "is_multi_type": False},
     ]
     assert summarize_multi_type_columns(cols) == ["Contact", "Notes"]
+
+
+def test_exposure_api_carries_security_headers(tmp_path):
+    class Cfg(TestConfig):
+        INSTANCE_DIR = tmp_path / "inst3"
+        DATABASE_PATH = INSTANCE_DIR / "exp3.db"
+        UPLOAD_FOLDER = tmp_path / "up3"
+        REPORT_FOLDER = tmp_path / "rep3"
+    resp = create_app(Cfg).test_client().get("/api/analytics/exposure")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
