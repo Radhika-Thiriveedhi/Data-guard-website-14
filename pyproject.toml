@@ -1,0 +1,5 @@
+[project]
+name = "dataguard"
+version = "1.0.0"
+description = "Local CSV and TXT sensitive data leakage screening and masking studio."
+requires-python = ">=3.10"
