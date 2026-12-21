@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+{% from "_macros.html" import scan_context_bar %}
 {% block title %}Masked Preview: {{ scan.original_filename }} — {{ app_name }}{% endblock %}
 
 {% block context_bar %}
