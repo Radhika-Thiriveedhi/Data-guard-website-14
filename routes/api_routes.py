@@ -92,3 +92,21 @@ def api_get_scan_findings(scan_id: int):
         search=request.args.get("q", "").strip(),
     )
     return jsonify({"ok": True, "scan_uid": scan["scan_uid"], "count": len(findings), "findings": findings})
+
+
+@api_bp.route("/scans/<int:scan_id>/columns")
+def api_get_scan_columns(scan_id: int):
+    """Return column-level exposure profiles for a completed scan."""
+    scan, err = _load_scan_or_404(scan_id)
+    if err is not None:
+        return err
+    columns = scan.get("column_profiles", [])
+    return jsonify({"ok": True, "scan_uid": scan["scan_uid"], "columns": columns})
+
+
+@api_bp.route("/rules")
+def api_list_rules():
+    """List custom regex rules and active state flags."""
+    active_only = request.args.get("active", "") == "1"
+    rules = CustomRuleModel.list_rules(active_only=active_only)
+    return jsonify({"ok": True, "count": len(rules), "rules": rules})
