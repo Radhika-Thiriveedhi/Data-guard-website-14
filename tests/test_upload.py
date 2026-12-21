@@ -194,3 +194,9 @@ def test_sample_scan_custom_rule_and_history_lifecycle(client):
     )
     assert b"removed from history" in del_resp.data
 
+
+
+def test_missing_scan_routes_return_404(client):
+    test_client, _cfg = client
+    for route in ("/scan/99999", "/scan/99999/risk-details", "/preview/99999", "/reports/99999/pdf", "/reports/99999/masked", "/reports/99999/json"):
+        assert test_client.get(route).status_code == 404
