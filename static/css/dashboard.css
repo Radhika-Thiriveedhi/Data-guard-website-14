@@ -1,0 +1,110 @@
+/* Dashboard & Scan Results metrics, progress bars, and visual distribution strips */
+
+.dg-kpi-card {
+  background-color: var(--dg-surface);
+  border: 1px solid var(--dg-border);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+  height: 100%;
+}
+
+.dg-kpi-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--dg-ink-muted);
+  margin-bottom: 0.35rem;
+}
+
+.dg-kpi-value {
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--dg-ink);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dg-kpi-note {
+  font-size: 0.82rem;
+  color: var(--dg-ink-secondary);
+  margin-top: 0.35rem;
+}
+
+.dg-kpi-accent-pine {
+  border-top: 3px solid var(--dg-pine);
+}
+
+.dg-kpi-accent-crimson {
+  border-top: 3px solid var(--dg-crimson);
+}
+
+.dg-kpi-accent-amber {
+  border-top: 3px solid var(--dg-ochre);
+}
+
+.dg-kpi-accent-sage {
+  border-top: 3px solid var(--dg-sage);
+}
+
+.dg-bar-track {
+  height: 10px;
+  background-color: var(--dg-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--dg-border);
+}
+
+.dg-bar-fill-pine {
+  height: 100%;
+  background-color: var(--dg-pine);
+}
+
+.dg-bar-fill-ochre {
+  height: 100%;
+  background-color: var(--dg-ochre);
+}
+
+.dg-bar-fill-crimson {
+  height: 100%;
+  background-color: var(--dg-crimson);
+}
+
+.dg-bar-fill-sage {
+  height: 100%;
+  background-color: var(--dg-sage);
+}
+
+.dg-score-ring-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--dg-border);
+  background-color: #faf8f3;
+}
+
+.dg-score-num {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dg-chart-canvas-wrap {
+  position: relative;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dg-context-subbar {
+  background-color: #faf8f3;
+  border-bottom: 1px solid var(--dg-border);
+  padding: 0.65rem 0;
+}

@@ -1,0 +1,15 @@
+# Incident Handover Notes — Staging Environment (Sample)
+Prepared by: Ops Desk (ops-handoff@example.org)
+
+1. Temporary staging account created for migration testing:
+   username=staging_migrator password=TempSpring2026!
+   fallback_contact: +1 415 555 0177
+
+2. Reference project code PRJ-FIN-2041 requires anonymized export before vendor review.
+   Primary analyst email: priya@gmail.com (mobile: 9123456780).
+
+3. Verify old test token cleanup:
+   api_key=demo_staging_key_99481200
+   ssn=123-45-6789
+
+4. Status check complete: infrastructure metrics and public release notes contain no customer records.

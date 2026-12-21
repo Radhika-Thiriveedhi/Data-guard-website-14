@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Upload &amp; Scan — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <span class="dg-section-label">Local File Screening</span>
+  <h1 class="dg-page-title">Upload CSV or TXT for Privacy Scan</h1>
+  <p class="dg-page-lead">
+    Configure detection rules and masking preferences below. Files are processed locally up to {{ max_mb }} MB.
+  </p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="dg-card p-4">
+      <form
+        method="post"
+        action="{{ url_for('upload.upload_file') }}"
+        enctype="multipart/form-data"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="settings_submitted" value="1" />
+
+        <div
+          id="dgDropzone"
+          class="dg-dropzone mb-3"
+          tabindex="0"
+          role="button"
+          aria-label="Choose CSV or TXT file"
+          data-max-mb="{{ max_mb }}"
+        >
+          <input
+            type="file"
+            id="dgFileInput"
+            name="file"
+            accept=".csv,.txt,text/csv,text/plain"
+            class="d-none"
+            required
+          />
+          <div class="fw-bold mb-1">Drop a CSV or TXT file here, or click to browse</div>
+          <div class="small text-muted">Accepted formats: <code class="font-mono">.csv</code>, <code class="font-mono">.txt</code> &middot; Maximum size: {{ max_mb }} MB</div>
+          <div id="dgSelectedFile" class="dg-file-chosen mt-3 d-none"></div>
+          <div id="dgClientFileWarning" class="dg-alert dg-alert-danger mt-3 d-none text-start"></div>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="dg-section-label">Detection Categories</span>
+            <div class="d-flex gap-2">
+              <button type="button" id="dgPresetAll" class="btn btn-sm btn-dg-secondary py-0 px-2">Select All</button>
+              <button type="button" id="dgPresetPii" class="btn btn-sm btn-dg-secondary py-0 px-2">PII Only</button>
+            </div>
+          </div>
+
+          <div class="row g-2">
+            <div class="col-sm-6">
+              <label class="dg-card-muted p-2 px-3 d-flex align-items-center gap-2 w-100">
+                <input class="form-check-input dg-category-toggle m-0" type="checkbox" name="detect_emails" checked />
+                <span class="small fw-semibold">Email Addresses</span>
+              </label>
+            </div>
+            <div class="col-sm-6">
+              <label class="dg-card-muted p-2 px-3 d-flex align-items-center gap-2 w-100">
+                <input class="form-check-input dg-category-toggle m-0" type="checkbox" name="detect_phones" checked />
+                <span class="small fw-semibold">Phone Numbers</span>
+              </label>
+            </div>
+            <div class="col-sm-6">
+              <label class="dg-card-muted p-2 px-3 d-flex align-items-center gap-2 w-100">
+                <input class="form-check-input dg-category-toggle m-0" type="checkbox" name="detect_ids" checked />
+                <span class="small fw-semibold">IDs, Cards &amp; API Tokens</span>
+              </label>
+            </div>
+            <div class="col-sm-6">
+              <label class="dg-card-muted p-2 px-3 d-flex align-items-center gap-2 w-100">
+                <input class="form-check-input dg-category-toggle m-0" type="checkbox" name="detect_keywords" checked />
+                <span class="small fw-semibold">Passwords &amp; Keywords</span>
+              </label>
+            </div>
+            <div class="col-12">
+              <label class="dg-card-muted p-2 px-3 d-flex align-items-center gap-2 w-100">
+                <input class="form-check-input dg-category-toggle m-0" type="checkbox" name="detect_custom" checked />
+                <span class="small fw-semibold">Active Custom Regex Rules ({{ custom_rules | selectattr('is_active') | list | length }} enabled)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <label for="dgMaskMode" class="form-label small fw-bold">Masking Style</label>
+            <select id="dgMaskMode" name="mask_mode" class="form-select form-select-sm">
+              <option value="partial" selected>Partial Mask (r***@gmail.com, 98******10)</option>
+              <option value="redacted">Full Redaction Token ([REDACTED_EMAIL])</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="dgRetentionPolicy" class="form-label small fw-bold">Temporary Upload Retention</label>
+            <select id="dgRetentionPolicy" name="retention_policy" class="form-select form-select-sm">
+              <option value="delete_immediately" selected>Purge raw upload immediately after scan (Recommended)</option>
+              <option value="stage_15m">Auto-purge temporary file after 15 minutes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span class="small text-muted">Raw sensitive values are never written to history or PDFs.</span>
+          <button type="submit" class="btn btn-dg-primary">Run Privacy Scan</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="dg-card p-4 mt-4">
+      <span class="dg-section-label d-block mb-1">Bundled Demo Data</span>
+      <h2 class="h6 fw-bold mb-3">Quick-scan sample files</h2>
+      <div class="d-flex flex-wrap gap-2">
+        {% for sample in sample_files %}
+          <form method="post" action="{{ url_for('upload.scan_sample_file', sample_name=sample) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-sm btn-dg-secondary font-mono">
+              Scan {{ sample }}
+            </button>
+          </form>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5" id="custom-rules">
+    <div class="dg-card p-4">
+      <span class="dg-section-label d-block mb-1">Custom Detection Rules</span>
+      <h2 class="h5 fw-bold mb-2">Configure organization patterns</h2>
+      <p class="small text-muted mb-3">
+        Add regex rules for internal employee IDs, contract codes, or department tags.
+      </p>
+
+      <form method="post" action="{{ url_for('main.create_custom_rule') }}" class="mb-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="mb-2">
+          <label class="form-label small fw-semibold" for="dgRuleName">Rule Name</label>
+          <input id="dgRuleName" name="name" type="text" class="form-control form-control-sm" placeholder="e.g. Payroll Account Code" required />
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-8">
+            <label class="form-label small fw-semibold" for="dgRulePattern">Regex Pattern</label>
+            <input id="dgRulePattern" name="pattern" type="text" class="form-control form-control-sm font-mono" placeholder="\bPAY-\d{6}\b" required />
+          </div>
+          <div class="col-4">
+            <label class="form-label small fw-semibold" for="dgRuleRisk">Risk</label>
+            <select id="dgRuleRisk" name="risk_level" class="form-select form-select-sm">
+              <option value="High" selected>High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold" for="dgRuleDesc">Description (optional)</label>
+          <input id="dgRuleDesc" name="description" type="text" class="form-control form-control-sm" placeholder="Flags internal payroll references" />
+        </div>
+
+        <div class="dg-card-muted p-2 mb-2">
+          <label class="form-label small fw-semibold mb-1" for="dgRuleSample">Dry-Run Pattern Tester</label>
+          <div class="input-group input-group-sm">
+            <input id="dgRuleSample" type="text" class="form-control font-mono" placeholder="Paste test text like PAY-104922" />
+            <button type="button" id="dgTestRuleBtn" class="btn btn-dg-secondary">Test</button>
+          </div>
+          <div id="dgRuleTestOutput" class="dg-alert mt-2 small d-none"></div>
+        </div>
+
+        <button type="submit" class="btn btn-sm btn-dg-ochre w-100">Add Custom Rule</button>
+      </form>
+
+      <div class="dg-section-label mb-2">Saved Rules ({{ custom_rules | length }})</div>
+      {% if custom_rules %}
+        <div class="d-flex flex-column gap-2">
+          {% for rule in custom_rules %}
+            <div class="dg-card-muted p-2 px-3">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <div class="fw-semibold small">
+                    {{ rule.name }}
+                    <span class="dg-badge {{ rule.risk_level | risk_badge_class }} ms-1">{{ rule.risk_level }}</span>
+                  </div>
+                  <div class="font-mono text-muted" style="font-size: 0.77rem;">{{ rule.pattern }}</div>
+                  {% if rule.description %}
+                    <div class="text-muted" style="font-size: 0.76rem;">{{ rule.description }}</div>
+                  {% endif %}
+                </div>
+                <div class="d-flex gap-1">
+                  <form method="post" action="{{ url_for('main.toggle_custom_rule', rule_id=rule.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" class="btn btn-sm btn-dg-secondary py-0 px-2" style="font-size: 0.75rem;">
+                      {{ 'Pause' if rule.is_active else 'Enable' }}
+                    </button>
+                  </form>
+                  <form method="post" action="{{ url_for('main.delete_custom_rule', rule_id=rule.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button
+                      type="submit"
+                      class="btn btn-sm btn-dg-danger py-0 px-2"
+                      style="font-size: 0.75rem;"
+                      data-confirm="Delete rule '{{ rule.name }}'?"
+                    >Remove</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No custom rules defined yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

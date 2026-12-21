@@ -1,0 +1,6 @@
+EmployeeCode,FullName,WorkEmail,Mobile,TaxIdentifier,Department,HRNote
+EMP-10241,Meera Krishnan,meera.k@corp.example,9845012345,ABCDE1234F,Engineering,Onboarding complete
+EMP-10242,Rohan Deshmukh,rohan.d@corp.example,9822098765,123-45-6789,Finance,Confidential salary review scheduled
+EMP-10243,Sonia Patel,sonia.p@corp.example,415-555-0148,FGHIJ5678K,People Ops,Updated passport=P8842109 on file
+EMP-10244,Vikram Joshi,vikram.j@corp.example,,2345 6789 0123,Security,Cleared for PRJ-SEC-4012 audit
+EMP-10245,Divya Iyer,divya.i@corp.example,9765432109,,Product,Standard directory listing

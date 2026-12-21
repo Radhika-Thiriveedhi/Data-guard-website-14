@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}DataGuard — Local CSV &amp; TXT Privacy Screening{% endblock %}
+
+{% block content %}
+<section class="dg-hero-shell mb-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-7">
+      <span class="dg-section-label d-block mb-2">Preventive Data Hygiene</span>
+      <h1 class="dg-page-title mb-3" style="font-size: 2rem;">
+        Catch exposed emails, phones, IDs, and credentials before files leave your team.
+      </h1>
+      <p class="dg-page-lead mb-4">
+        DataGuard inspects CSV exports and plain-text notes locally in your browser workspace.
+        Raw sensitive values are masked immediately in previews, never stored in scan history,
+        and temporary uploads are purged right after screening.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('upload.upload_file') }}" class="btn btn-dg-primary">
+          Scan a CSV or TXT File
+        </a>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-dg-secondary">
+          Open Risk Dashboard
+        </a>
+        <a href="{{ url_for('report.reports_hub') }}" class="btn btn-dg-secondary">
+          View Reports
+        </a>
+      </div>
+      <p class="small text-muted mt-3 mb-0">
+        Screening relies on deterministic pattern rules and column heuristics. Treat results as a preventive review step rather than legal compliance certification.
+      </p>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="dg-example-box">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="dg-section-label">Live Masking Preview</span>
+          <span class="dg-badge dg-badge-high">High Risk Example</span>
+        </div>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm mb-0 bg-white border">
+            <thead>
+              <tr class="small">
+                <th>Name</th>
+                <th>Email (Masked)</th>
+                <th>Phone (Masked)</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono small">
+              <tr>
+                <td>Ravi</td>
+                <td><span class="dg-mask-chip">r***@gmail.com</span></td>
+                <td><span class="dg-mask-chip">98******10</span></td>
+              </tr>
+              <tr>
+                <td>Priya</td>
+                <td><span class="dg-mask-chip">p****@gmail.com</span></td>
+                <td><span class="dg-mask-chip">91******80</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between gap-2 small">
+          <span>Emails: <strong>2</strong> &middot; Phones: <strong>2</strong></span>
+          <span>Sensitive columns: <strong>2</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-sm-6">
+    <div class="dg-kpi-card dg-kpi-accent-pine">
+      <div class="dg-kpi-label">Files Screened</div>
+      <div class="dg-kpi-value">{{ metrics.total_scans }}</div>
+      <div class="dg-kpi-note">Recorded locally in SQLite</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="dg-kpi-card dg-kpi-accent-amber">
+      <div class="dg-kpi-label">Sensitive Matches</div>
+      <div class="dg-kpi-value">{{ metrics.total_findings }}</div>
+      <div class="dg-kpi-note">Masked before storage</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="dg-kpi-card dg-kpi-accent-crimson">
+      <div class="dg-kpi-label">High-Risk Files</div>
+      <div class="dg-kpi-value">{{ metrics.high_risk_files }}</div>
+      <div class="dg-kpi-note">Require cleanup before export</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="dg-kpi-card dg-kpi-accent-sage">
+      <div class="dg-kpi-label">Active Custom Rules</div>
+      <div class="dg-kpi-value">{{ rules_count }}</div>
+      <div class="dg-kpi-note">Company-specific regex patterns</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="dg-card p-4 h-100">
+      <span class="dg-section-label d-block mb-2">How DataGuard Screens Files</span>
+      <h2 class="h5 fw-bold mb-3">Five-stage deterministic pipeline</h2>
+      <div class="d-flex flex-column gap-3">
+        <div class="dg-workflow-step">
+          <div class="fw-semibold">1. Validated Local Ingestion</div>
+          <div class="small text-muted">Checks extension, byte size, and plain-text integrity before reading CSV columns with Pandas or TXT lines.</div>
+        </div>
+        <div class="dg-workflow-step">
+          <div class="fw-semibold">2. Pattern &amp; Keyword Detection</div>
+          <div class="small text-muted">Scans for emails, phone numbers, SSNs/PAN/Luhn-verified card numbers, API keys, credential assignments, and custom rules.</div>
+        </div>
+        <div class="dg-workflow-step">
+          <div class="fw-semibold">3. Column Sensitivity &amp; Duplicate Analysis</div>
+          <div class="small text-muted">Scores each column based on header hints, hit density, multi-type exposure, and repeated salted value fingerprints.</div>
+        </div>
+        <div class="dg-workflow-step">
+          <div class="fw-semibold">4. Immediate Masking &amp; Upload Purge</div>
+          <div class="small text-muted">Generates masked previews, side-by-side exposure comparisons, and deletes temporary raw uploads by default.</div>
+        </div>
+        <div class="dg-workflow-step">
+          <div class="fw-semibold">5. Safer Exports &amp; PDF Audit Reports</div>
+          <div class="small text-muted">Export masked CSV/TXT files ready for external sharing alongside ReportLab PDF privacy summaries.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="dg-card p-4 h-100">
+      <span class="dg-section-label d-block mb-2">Try Bundled Sample Datasets</span>
+      <h2 class="h5 fw-bold mb-3">Run an immediate test scan</h2>
+      <p class="small text-muted mb-3">
+        Evaluate DataGuard right away using realistic sample exports bundled in <code class="font-mono">sample_data/</code>.
+      </p>
+
+      <div class="d-flex flex-column gap-2">
+        <form method="post" action="{{ url_for('upload.scan_sample_file', sample_name='sample_customers.csv') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="dg-card-muted p-3 d-flex justify-content-between align-items-center gap-2">
+            <div>
+              <div class="fw-semibold small font-mono">sample_customers.csv</div>
+              <div class="text-muted" style="font-size: 0.78rem;">Customer records with emails, phones, cards &amp; duplicates</div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-dg-primary">Scan</button>
+          </div>
+        </form>
+
+        <form method="post" action="{{ url_for('upload.scan_sample_file', sample_name='sample_employees.csv') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="dg-card-muted p-3 d-flex justify-content-between align-items-center gap-2">
+            <div>
+              <div class="fw-semibold small font-mono">sample_employees.csv</div>
+              <div class="text-muted" style="font-size: 0.78rem;">HR roster with EMP codes, SSN/PAN patterns &amp; notes</div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-dg-primary">Scan</button>
+          </div>
+        </form>
+
+        <form method="post" action="{{ url_for('upload.scan_sample_file', sample_name='sample_notes.txt') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="dg-card-muted p-3 d-flex justify-content-between align-items-center gap-2">
+            <div>
+              <div class="fw-semibold small font-mono">sample_notes.txt</div>
+              <div class="text-muted" style="font-size: 0.78rem;">Unstructured support notes containing inline tokens &amp; passwords</div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-dg-primary">Scan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

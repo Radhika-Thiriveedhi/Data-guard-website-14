@@ -1,0 +1,109 @@
+/* Interactive Masked Preview, Before/After Comparison, and Risk Heatmap */
+
+.dg-preview-toolbar {
+  background-color: var(--dg-subtle);
+  border: 1px solid var(--dg-border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.dg-view-tabs {
+  display: inline-flex;
+  background-color: var(--dg-surface);
+  border: 1px solid var(--dg-border-strong);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.dg-view-tab {
+  padding: 0.38rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--dg-ink-secondary);
+}
+
+.dg-view-tab:hover {
+  color: var(--dg-ink);
+  background-color: var(--dg-subtle);
+}
+
+.dg-view-tab.active {
+  background-color: var(--dg-pine);
+  color: #ffffff;
+}
+
+.dg-cell-masked {
+  background-color: #fffaf2;
+  border-left: 3px solid var(--dg-ochre);
+}
+
+.dg-cell-high {
+  background-color: var(--dg-crimson-soft) !important;
+  color: var(--dg-crimson);
+  font-weight: 600;
+}
+
+.dg-cell-medium {
+  background-color: var(--dg-amber-soft) !important;
+  color: var(--dg-amber);
+  font-weight: 600;
+}
+
+.dg-cell-low {
+  background-color: var(--dg-sage-soft) !important;
+  color: var(--dg-sage);
+}
+
+.dg-mask-chip {
+  display: inline-block;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.82rem;
+  padding: 0.14rem 0.42rem;
+  border-radius: 6px;
+  background-color: var(--dg-subtle);
+  border: 1px solid var(--dg-border-strong);
+  color: var(--dg-ink);
+}
+
+.dg-diff-before {
+  background-color: #fdf2ee;
+  border: 1px solid #ecc6bc;
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.82rem;
+  color: #7c2525;
+}
+
+.dg-diff-after {
+  background-color: #edf5f0;
+  border: 1px solid #c3dccd;
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.82rem;
+  color: #1d4d3c;
+}
+
+.dg-heatmap-cell {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+  display: inline-block;
+  min-width: 72px;
+}
+
+.dg-heatmap-grid {
+  overflow-x: auto;
+}
+
+.dg-txt-line-row {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

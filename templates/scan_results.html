@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Results: {{ scan.original_filename }} — {{ app_name }}{% endblock %}
+
+{% block context_bar %}
+<div class="dg-context-subbar">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="font-mono small fw-semibold text-muted">{{ scan.scan_uid }}</span>
+      <span class="fw-bold">{{ scan.original_filename }}</span>
+      <span class="dg-badge {{ scan.risk_level | risk_badge_class }}">{{ scan.risk_level }} Risk</span>
+      {% if scan.upload_purged %}
+        <span class="dg-badge dg-badge-low">Raw Upload Purged</span>
+      {% else %}
+        <form method="post" action="{{ url_for('scan.purge_staged_upload', scan_id=scan.id) }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-sm btn-dg-danger py-0 px-2" style="font-size: 0.76rem;">Purge Temp File Now</button>
+        </form>
+      {% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('scan.scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-dg-primary">Summary</a>
+      <a href="{{ url_for('preview.data_preview', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">Masked Preview</a>
+      <a href="{{ url_for('scan.risk_details', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">Risk Details ({{ scan.total_findings }})</a>
+      <a href="{{ url_for('report.download_masked_data', scan_id=scan.id) }}" class="btn btn-sm btn-dg-ochre">
+        Download Masked {{ scan.file_type | upper }}
+      </a>
+      <a href="{{ url_for('report.download_pdf_report', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">
+        PDF Report
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="dg-card p-4 mb-4">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-9">
+      <span class="dg-section-label">Privacy Screening Summary</span>
+      <h1 class="dg-page-title mt-1">{{ scan.original_filename }}</h1>
+      <p class="dg-page-lead">
+        Screened {{ scan.row_count }} {{ 'rows' if scan.file_type == 'csv' else 'lines' }}
+        {% if scan.file_type == 'csv' %}across {{ scan.column_count }} column(s){% endif %}
+        &middot; Size {{ scan.file_size_bytes | format_bytes }}
+        &middot; Mode: <strong>{{ scan.mask_mode | title }}</strong>
+        &middot; {{ scan.created_at | format_timestamp }}
+      </p>
+      {% if scan.summary.warnings %}
+        <div class="mt-2 d-flex flex-column gap-1">
+          {% for warn in scan.summary.warnings %}
+            <div class="small" style="color: var(--dg-amber);">{{ warn }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="col-md-3 text-md-end">
+      <div class="dg-score-ring-box">
+        <span class="dg-section-label mb-1">Risk Score</span>
+        <span class="dg-score-num">{{ scan.risk_score }}<span class="fs-6 text-muted">/100</span></span>
+        <span class="dg-badge {{ scan.risk_level | risk_badge_class }} mt-2">{{ scan.risk_level }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-2 col-sm-4 col-6">
+    <div class="dg-kpi-card dg-kpi-accent-pine">
+      <div class="dg-kpi-label">Emails</div>
+      <div class="dg-kpi-value">{{ scan.email_count }}</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-sm-4 col-6">
+    <div class="dg-kpi-card dg-kpi-accent-amber">
+      <div class="dg-kpi-label">Phones</div>
+      <div class="dg-kpi-value">{{ scan.phone_count }}</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-sm-4 col-6">
+    <div class="dg-kpi-card dg-kpi-accent-crimson">
+      <div class="dg-kpi-label">IDs &amp; Tokens</div>
+      <div class="dg-kpi-value">{{ scan.id_count }}</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-sm-4 col-6">
+    <div class="dg-kpi-card">
+      <div class="dg-kpi-label">Keywords</div>
+      <div class="dg-kpi-value">{{ scan.keyword_count }}</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-sm-4 col-6">
+    <div class="dg-kpi-card dg-kpi-accent-sage">
+      <div class="dg-kpi-label">Custom Hits</div>
+      <div class="dg-kpi-value">{{ scan.custom_count }}</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-sm-4 col-6">
+    <div class="dg-kpi-card">
+      <div class="dg-kpi-label">Sensitive Cols</div>
+      <div class="dg-kpi-value">{{ scan.sensitive_columns_count }}</div>
+      <div class="dg-kpi-note">{{ scan.duplicate_count }} duplicate value(s)</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="dg-card overflow-hidden h-100">
+      <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+        <div>
+          <span class="dg-section-label">Column Risk Scoring</span>
+          <h2 class="h5 fw-bold mb-0">Column &amp; Stream Exposure Profile</h2>
+        </div>
+        <a href="{{ url_for('preview.data_preview', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">Open Masked Table</a>
+      </div>
+      <div class="table-responsive">
+        <table class="dg-table">
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Detected Types</th>
+              <th>Hits</th>
+              <th>Exposure</th>
+              <th>Score</th>
+              <th>Risk</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for col in scan.column_profiles %}
+            <tr>
+              <td class="font-mono fw-semibold">
+                {{ col.column_name }}
+                {% if col.detected_categories | length > 1 %}
+                  <span class="dg-badge dg-badge-medium ms-1" title="Multiple sensitive types in one column">Multi-Type</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if col.detected_categories %}
+                  {% for cat in col.detected_categories %}
+                    <span class="dg-badge dg-badge-neutral me-1">{{ cat | category_label }}</span>
+                  {% endfor %}
+                {% else %}
+                  <span class="text-muted small">None detected</span>
+                {% endif %}
+              </td>
+              <td class="tabular-nums fw-semibold">{{ col.findings_count }}</td>
+              <td class="tabular-nums">{{ col.exposure_pct }}%</td>
+              <td class="tabular-nums">{{ col.risk_score }}/100</td>
+              <td><span class="dg-badge {{ col.risk_level | risk_badge_class }}">{{ col.risk_level }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="dg-card p-4 h-100">
+      <span class="dg-section-label d-block mb-1">Preventive Guidance</span>
+      <h2 class="h5 fw-bold mb-3">Recommended Remediation</h2>
+      <ul class="list-unstyled d-flex flex-column gap-2 mb-4">
+        {% for rec in scan.summary.recommendations %}
+          <li class="dg-card-muted p-2 px-3 small">{{ rec }}</li>
+        {% endfor %}
+      </ul>
+
+      <div class="d-grid gap-2">
+        <a href="{{ url_for('preview.data_preview', scan_id=scan.id, view='compare') }}" class="btn btn-dg-primary">
+          Inspect Before &amp; After Masking Diff
+        </a>
+        <a href="{{ url_for('scan.risk_details', scan_id=scan.id) }}" class="btn btn-dg-secondary">
+          Filter All {{ scan.total_findings }} Finding(s) &amp; Duplicates
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if scan.summary.heatmap_rows %}
+<div class="dg-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <span class="dg-section-label">Visual Exposure Matrix</span>
+      <h2 class="h5 fw-bold mb-0">Risk Heatmap (Flagged Rows &times; Columns)</h2>
+    </div>
+    <a href="{{ url_for('preview.data_preview', scan_id=scan.id, view='heatmap') }}" class="btn btn-sm btn-dg-secondary">
+      Open Full Heatmap View
+    </a>
+  </div>
+  <div class="dg-heatmap-grid">
+    <table class="dg-table">
+      <thead>
+        <tr>
+          <th>Row</th>
+          {% for h in scan.masked_preview.headers %}
+            <th>{{ h }}</th>
+          {% endfor %}
+          <th>Row Risk</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in scan.summary.heatmap_rows[:15] %}
+        <tr>
+          <td class="font-mono small fw-semibold">#{{ row.row_number }}</td>
+          {% for h in scan.masked_preview.headers %}
+            {% set cell_risk = row.cells.get(h, 'Safe') %}
+            <td>
+              {% if cell_risk == 'High' %}
+                <span class="dg-heatmap-cell dg-cell-high">High</span>
+              {% elif cell_risk == 'Medium' %}
+                <span class="dg-heatmap-cell dg-cell-medium">Medium</span>
+              {% elif cell_risk == 'Low' %}
+                <span class="dg-heatmap-cell dg-cell-low">Low</span>
+              {% else %}
+                <span class="text-muted small">&mdash;</span>
+              {% endif %}
+            </td>
+          {% endfor %}
+          <td><span class="dg-badge {{ row.row_risk | risk_badge_class }}">{{ row.row_risk }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

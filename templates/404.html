@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dg-card p-5 text-center mx-auto" style="max-width: 560px;">
+  <span class="dg-badge dg-badge-neutral font-mono mb-3">404 · Not Found</span>
+  <h1 class="h3 fw-bold mb-2">Requested scan or page was not found</h1>
+  <p class="text-muted mb-4">
+    The scan record may have been removed from local history, or the link may be misspelled.
+  </p>
+  <div class="d-flex justify-content-center gap-2">
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-dg-primary">Go to Dashboard</a>
+    <a href="{{ url_for('upload.upload_file') }}" class="btn btn-dg-secondary">Upload a File</a>
+  </div>
+</div>
+{% endblock %}

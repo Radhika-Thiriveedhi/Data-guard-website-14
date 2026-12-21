@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <span class="dg-section-label">Operational Overview</span>
+    <h1 class="dg-page-title">Privacy Screening Dashboard</h1>
+    <p class="dg-page-lead">Aggregate exposure metrics across locally scanned CSV and TXT files.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('upload.upload_file') }}" class="btn btn-dg-primary">New File Scan</a>
+    <a href="{{ url_for('history.scan_history') }}" class="btn btn-dg-secondary">Full History</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-sm-6">
+    <div class="dg-kpi-card dg-kpi-accent-pine">
+      <div class="dg-kpi-label">Total Files Scanned</div>
+      <div class="dg-kpi-value">{{ metrics.total_scans }}</div>
+      <div class="dg-kpi-note">Avg risk score: <strong>{{ metrics.avg_risk_score }}</strong>/100</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="dg-kpi-card dg-kpi-accent-amber">
+      <div class="dg-kpi-label">Sensitive Values Detected</div>
+      <div class="dg-kpi-value">{{ metrics.total_findings }}</div>
+      <div class="dg-kpi-note">{{ metrics.category_totals.duplicates }} repeated value group(s)</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="dg-kpi-card dg-kpi-accent-crimson">
+      <div class="dg-kpi-label">High-Risk Files</div>
+      <div class="dg-kpi-value">{{ metrics.high_risk_files }}</div>
+      <div class="dg-kpi-note">{{ metrics.medium_risk_files }} medium &middot; {{ metrics.low_risk_files + metrics.clean_files }} low/clean</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="dg-kpi-card dg-kpi-accent-sage">
+      <div class="dg-kpi-label">Clean / Low-Risk Files</div>
+      <div class="dg-kpi-value">{{ metrics.clean_files + metrics.low_risk_files }}</div>
+      <div class="dg-kpi-note">Minimal or no leakage flagged</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="dg-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <span class="dg-section-label">Category Mix</span>
+          <h2 class="h5 fw-bold mb-0">Detected Sensitive Data Types</h2>
+        </div>
+        <span class="dg-badge dg-badge-neutral font-mono">{{ metrics.total_findings }} total</span>
+      </div>
+      <div
+        id="dgCategoryChart"
+        data-categories='{{ metrics.category_totals | tojson }}'
+      ></div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="dg-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <span class="dg-section-label">Column Hotspots</span>
+          <h2 class="h5 fw-bold mb-0">Most Frequently Exposed Columns</h2>
+        </div>
+      </div>
+      {% if metrics.top_columns %}
+        <div class="table-responsive">
+          <table class="dg-table">
+            <thead>
+              <tr>
+                <th>Column / Stream</th>
+                <th>Files</th>
+                <th>Total Hits</th>
+                <th>Avg Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for col in metrics.top_columns %}
+              <tr>
+                <td class="font-mono fw-semibold">{{ col.column_name }}</td>
+                <td class="tabular-nums">{{ col.appearances }}</td>
+                <td class="tabular-nums fw-semibold">{{ col.total_hits }}</td>
+                <td class="tabular-nums">{{ col.avg_score }}/100</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-4 text-muted small">
+          No sensitive column findings recorded yet. Scan a file or bundled sample dataset to populate hotspots.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="dg-card overflow-hidden">
+  <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center">
+    <div>
+      <span class="dg-section-label">Recent Activity</span>
+      <h2 class="h5 fw-bold mb-0">Latest Privacy Scans</h2>
+    </div>
+    <a href="{{ url_for('upload.upload_file') }}" class="btn btn-sm btn-dg-secondary">Upload File</a>
+  </div>
+
+  {% if metrics.recent_scans %}
+    <div class="table-responsive">
+      <table class="dg-table">
+        <thead>
+          <tr>
+            <th>Scan ID</th>
+            <th>Filename</th>
+            <th>Format</th>
+            <th>Rows</th>
+            <th>Findings</th>
+            <th>Risk</th>
+            <th>Screened</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in metrics.recent_scans %}
+          <tr>
+            <td class="font-mono small">{{ item.scan_uid }}</td>
+            <td class="fw-semibold">{{ item.original_filename }}</td>
+            <td><span class="dg-badge dg-badge-neutral text-uppercase">{{ item.file_type }}</span></td>
+            <td class="tabular-nums">{{ item.row_count }}</td>
+            <td class="tabular-nums fw-semibold">{{ item.total_findings }}</td>
+            <td>
+              <span class="dg-badge {{ item.risk_level | risk_badge_class }}">
+                {{ item.risk_level }} ({{ item.risk_score }})
+              </span>
+            </td>
+            <td class="small text-muted">{{ item.created_at | format_timestamp }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('scan.scan_results', scan_id=item.id) }}" class="btn btn-sm btn-dg-primary">Results</a>
+              <a href="{{ url_for('preview.data_preview', scan_id=item.id) }}" class="btn btn-sm btn-dg-secondary">Preview</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="p-4 text-center text-muted">
+      No scans recorded yet. <a href="{{ url_for('upload.upload_file') }}" class="fw-semibold">Upload a CSV or TXT file</a> to start screening.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

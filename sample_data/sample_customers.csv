@@ -1,0 +1,8 @@
+CustomerID,Name,Email,Phone,Region,Notes
+CUST-101,Ravi Kumar,ravi@gmail.com,9876543210,South,Primary contact prefers morning callback
+CUST-102,Priya Nair,priya@gmail.com,9123456780,West,Verified billing profile
+CUST-103,Arjun Mehta,arjun.mehta@example.org,+91 98201 44512,North,Backup phone 9876543210 also on file
+CUST-104,Neha Verma,neha.v@example.net,(415) 555-0192,West,Card on file 4111-1111-1111-1111
+CUST-105,Karthik Rao,ravi@gmail.com,9001122334,South,Duplicate email from merged CRM export
+CUST-106,Ananya Sen,ananya.sen@company.example,9811122233,East,Public newsletter opt-in only
+CUST-107,Operations Desk,ops-support@example.com,,Central,No phone listed; see internal ticket

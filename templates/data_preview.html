@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Masked Preview: {{ scan.original_filename }} — {{ app_name }}{% endblock %}
+
+{% block context_bar %}
+<div class="dg-context-subbar">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="font-mono small fw-semibold text-muted">{{ scan.scan_uid }}</span>
+      <span class="fw-bold">{{ scan.original_filename }}</span>
+      <span class="dg-badge {{ scan.risk_level | risk_badge_class }}">{{ scan.risk_level }} Risk</span>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('scan.scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">Summary</a>
+      <a href="{{ url_for('preview.data_preview', scan_id=scan.id) }}" class="btn btn-sm btn-dg-primary">Masked Preview</a>
+      <a href="{{ url_for('scan.risk_details', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">Risk Details</a>
+      <a href="{{ url_for('report.download_masked_data', scan_id=scan.id) }}" class="btn btn-sm btn-dg-ochre">
+        Download Masked {{ scan.file_type | upper }}
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div>
+    <span class="dg-section-label">Safe Inspection Mode</span>
+    <h1 class="dg-page-title">Masked Data Preview</h1>
+    <p class="dg-page-lead">
+      Raw sensitive tokens are masked in the table below. Switch tabs to inspect exposure footprints or the risk heatmap.
+    </p>
+  </div>
+  <div class="dg-view-tabs" role="tablist">
+    <a
+      href="{{ url_for('preview.data_preview', scan_id=scan.id, view='masked', only_flagged=('1' if only_flagged else ''), q=search_query) }}"
+      class="dg-view-tab {% if view_mode == 'masked' %}active{% endif %}"
+    >Masked Output</a>
+    <a
+      href="{{ url_for('preview.data_preview', scan_id=scan.id, view='compare', only_flagged=('1' if only_flagged else ''), q=search_query) }}"
+      class="dg-view-tab {% if view_mode == 'compare' %}active{% endif %}"
+    >Before &amp; After Diff</a>
+    <a
+      href="{{ url_for('preview.data_preview', scan_id=scan.id, view='heatmap', only_flagged=('1' if only_flagged else ''), q=search_query) }}"
+      class="dg-view-tab {% if view_mode == 'heatmap' %}active{% endif %}"
+    >Risk Heatmap</a>
+  </div>
+</div>
+
+<div class="dg-preview-toolbar mb-3">
+  <form method="get" action="{{ url_for('preview.data_preview', scan_id=scan.id) }}" class="row g-2 align-items-center">
+    <input type="hidden" name="view" value="{{ view_mode }}" />
+    <div class="col-md-4">
+      <input
+        id="dgPreviewInstantFilter"
+        type="search"
+        name="q"
+        value="{{ search_query }}"
+        class="form-control form-control-sm"
+        placeholder="Filter visible rows or search masked values..."
+      />
+    </div>
+    <div class="col-md-3">
+      <div class="form-check mb-0">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="dgOnlyFlagged"
+          name="only_flagged"
+          value="1"
+          {% if only_flagged %}checked{% endif %}
+          onchange="this.form.submit()"
+        />
+        <label class="form-check-label small fw-semibold" for="dgOnlyFlagged">
+          Show flagged rows only
+        </label>
+      </div>
+    </div>
+    <div class="col-md-5 text-md-end d-flex justify-content-md-end align-items-center gap-2">
+      <button type="submit" class="btn btn-sm btn-dg-secondary">Apply Filter</button>
+      <span class="small text-muted font-mono">
+        Showing <strong id="dgVisibleRowCount">{{ rows | length }}</strong> of {{ total_filtered }} rows
+      </span>
+    </div>
+  </form>
+</div>
+
+{% if truncated %}
+  <div class="dg-alert dg-alert-warning mb-3 small">
+    Preview displays up to the first {{ total_available }} rows for responsive inspection. Summary counts reflect the full scanned dataset.
+  </div>
+{% endif %}
+
+<div class="dg-card overflow-hidden">
+  {% if rows %}
+    <div class="table-responsive">
+      <table class="dg-table">
+        <thead>
+          <tr>
+            <th style="width: 72px;">{{ 'Line' if scan.file_type == 'txt' else 'Row' }}</th>
+            {% if scan.file_type == 'csv' %}
+              {% for header in headers %}
+                <th>{{ header }}</th>
+              {% endfor %}
+            {% else %}
+              <th>{{ 'Before Exposure Footprint / Masked Output' if view_mode == 'compare' else 'Document Text (Masked)' }}</th>
+            {% endif %}
+            <th style="width: 96px;">Row Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr class="dg-preview-row">
+              <td class="font-mono small text-muted">#{{ row.row_number }}</td>
+
+              {% for header in headers %}
+                {% if not (scan.file_type == 'txt' and header == 'Line') %}
+                  {% set val = row.cells.get(header, '') %}
+                  {% set before_val = row.before_cells.get(header, '') %}
+                  {% set meta = row.cell_meta.get(header) %}
+
+                  {% if view_mode == 'heatmap' %}
+                    {% set cell_risk = meta.risk if meta else 'Safe' %}
+                    <td class="{% if cell_risk == 'High' %}dg-cell-high{% elif cell_risk == 'Medium' %}dg-cell-medium{% elif cell_risk == 'Low' %}dg-cell-low{% endif %}">
+                      <span class="font-mono small">{{ val if val else '—' }}</span>
+                      {% if meta %}
+                        <div style="font-size: 0.72rem;">{{ meta.rules | join(', ') }}</div>
+                      {% endif %}
+                    </td>
+
+                  {% elif view_mode == 'compare' %}
+                    <td class="{% if meta and meta.changed %}dg-cell-masked{% endif %}">
+                      {% if meta and meta.changed %}
+                        <div class="dg-diff-before mb-1" title="Raw values withheld for privacy">
+                          <span class="fw-bold me-1">Before:</span>{{ before_val }}
+                        </div>
+                        <div class="dg-diff-after">
+                          <span class="fw-bold me-1">Masked:</span>{{ val }}
+                        </div>
+                      {% else %}
+                        <span class="font-mono small">{{ val }}</span>
+                      {% endif %}
+                    </td>
+
+                  {% else %}
+                    <td class="{% if meta and meta.changed %}dg-cell-masked{% endif %} {% if scan.file_type == 'txt' %}dg-txt-line-row{% endif %}">
+                      {% if meta and meta.changed %}
+                        <span class="dg-mask-chip" title="Detected: {{ meta.rules | join(', ') }}">{{ val }}</span>
+                      {% else %}
+                        <span class="{% if scan.file_type == 'csv' %}small{% endif %}">{{ val }}</span>
+                      {% endif %}
+                    </td>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+
+              <td>
+                <span class="dg-badge {{ row.row_risk | risk_badge_class }}">{{ row.row_risk }}</span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="p-4 text-center text-muted">
+      No rows match the active preview filters.
+    </div>
+  {% endif %}
+</div>
+
+{% if total_pages > 1 %}
+<nav aria-label="Preview pagination" class="mt-3">
+  <ul class="pagination pagination-sm justify-content-center mb-0">
+    {% for p in range(1, total_pages + 1) %}
+      {% if p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+        <li class="page-item {% if p == page %}active{% endif %}">
+          <a
+            class="page-link"
+            href="{{ url_for('preview.data_preview', scan_id=scan.id, view=view_mode, only_flagged=('1' if only_flagged else ''), q=search_query, page=p) }}"
+          >{{ p }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/preview.js') }}"></script>
+{% endblock %}

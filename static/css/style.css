@@ -1,0 +1,497 @@
+/* DataGuard Design System — Warm Archival Paper + Forest Pine + Terracotta
+   Zero-blue editorial compliance aesthetic */
+
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  --dg-canvas: #f5f2eb;
+  --dg-surface: #ffffff;
+  --dg-subtle: #efeae0;
+  --dg-subtle-strong: #e5decb;
+  --dg-border: #dfd8ca;
+  --dg-border-strong: #c8bfb0;
+
+  --dg-ink: #1b201d;
+  --dg-ink-secondary: #515954;
+  --dg-ink-muted: #757d77;
+
+  --dg-pine: #1d4d3c;
+  --dg-pine-hover: #14382b;
+  --dg-pine-soft: #e7f0ec;
+  --dg-pine-border: #b8d1c6;
+
+  --dg-ochre: #b85d19;
+  --dg-ochre-hover: #964911;
+  --dg-ochre-soft: #fbf0e4;
+
+  --dg-crimson: #9b2c2c;
+  --dg-crimson-soft: #fceaea;
+  --dg-crimson-border: #e8bcbc;
+
+  --dg-amber: #a85814;
+  --dg-amber-soft: #fdf1e3;
+  --dg-amber-border: #ebd0b0;
+
+  --dg-sage: #2e6b4f;
+  --dg-sage-soft: #e9f2ed;
+  --dg-sage-border: #bdd8ca;
+
+  --dg-charcoal: #242926;
+
+  /* Override Bootstrap primary/blue tokens completely */
+  --bs-primary: #1d4d3c;
+  --bs-primary-rgb: 29, 77, 60;
+  --bs-secondary: #515954;
+  --bs-link-color: #1d4d3c;
+  --bs-link-hover-color: #14382b;
+  --bs-focus-ring-color: rgba(29, 77, 60, 0.22);
+  --bs-border-color: #dfd8ca;
+  --bs-body-bg: #f5f2eb;
+  --bs-body-color: #1b201d;
+  --bs-font-sans-serif: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bs-font-monospace: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--dg-canvas);
+  color: var(--dg-ink);
+  font-family: var(--bs-font-sans-serif);
+  line-height: 1.55;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main.dg-main {
+  flex: 1 0 auto;
+}
+
+.font-mono {
+  font-family: var(--bs-font-monospace);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--dg-pine);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--dg-pine-hover);
+}
+
+/* Override Bootstrap focus & checked states so no Bootstrap blue leaks */
+.form-control,
+.form-select {
+  border-color: var(--dg-border-strong);
+  background-color: var(--dg-surface);
+  color: var(--dg-ink);
+  border-radius: 8px;
+}
+
+select.form-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+select.form-select::picker-icon {
+  display: none;
+  content: none;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--dg-pine);
+  box-shadow: 0 0 0 3px rgba(29, 77, 60, 0.16);
+}
+
+.form-check-input {
+  border-color: var(--dg-border-strong);
+}
+
+.form-check-input:checked {
+  background-color: var(--dg-pine);
+  border-color: var(--dg-pine);
+}
+
+.form-check-input:focus {
+  border-color: var(--dg-pine);
+  box-shadow: 0 0 0 3px rgba(29, 77, 60, 0.16);
+}
+
+/* Top Navigation Bar */
+.dg-header {
+  background-color: var(--dg-surface);
+  border-bottom: 1px solid var(--dg-border);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.dg-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--dg-ink);
+}
+
+.dg-brand:hover {
+  color: var(--dg-pine);
+}
+
+.dg-brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.dg-brand-title {
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  display: block;
+}
+
+.dg-brand-sub {
+  font-size: 0.74rem;
+  color: var(--dg-ink-muted);
+  display: block;
+  font-weight: 500;
+}
+
+.dg-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.dg-nav-link {
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--dg-ink-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dg-nav-link:hover {
+  background-color: var(--dg-subtle);
+  color: var(--dg-ink);
+}
+
+.dg-nav-link.active {
+  background-color: var(--dg-pine-soft);
+  color: var(--dg-pine);
+}
+
+.dg-local-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--dg-sage-border);
+  background-color: var(--dg-sage-soft);
+  color: var(--dg-sage);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.dg-dot-live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--dg-sage);
+  display: inline-block;
+}
+
+/* Surfaces & Cards */
+.dg-card {
+  background-color: var(--dg-surface);
+  border: 1px solid var(--dg-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(27, 32, 29, 0.04);
+}
+
+.dg-card-muted {
+  background-color: var(--dg-subtle);
+  border: 1px solid var(--dg-border);
+  border-radius: 12px;
+}
+
+.dg-section-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dg-ink-muted);
+}
+
+.dg-page-title {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--dg-ink);
+  margin-bottom: 0.25rem;
+}
+
+.dg-page-lead {
+  color: var(--dg-ink-secondary);
+  font-size: 0.96rem;
+  margin-bottom: 0;
+}
+
+/* Buttons (Strictly Forest Pine, Charcoal, Ochre, Warm Stone — NO BLUE) */
+.btn-dg-primary {
+  background-color: var(--dg-pine);
+  border: 1px solid var(--dg-pine);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.52rem 1.05rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-dg-primary:hover,
+.btn-dg-primary:focus {
+  background-color: var(--dg-pine-hover);
+  border-color: var(--dg-pine-hover);
+  color: #ffffff;
+}
+
+.btn-dg-ochre {
+  background-color: var(--dg-ochre);
+  border: 1px solid var(--dg-ochre);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.52rem 1.05rem;
+}
+
+.btn-dg-ochre:hover,
+.btn-dg-ochre:focus {
+  background-color: var(--dg-ochre-hover);
+  border-color: var(--dg-ochre-hover);
+  color: #ffffff;
+}
+
+.btn-dg-secondary {
+  background-color: var(--dg-surface);
+  border: 1px solid var(--dg-border-strong);
+  color: var(--dg-ink);
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.52rem 1.05rem;
+}
+
+.btn-dg-secondary:hover,
+.btn-dg-secondary:focus {
+  background-color: var(--dg-subtle);
+  border-color: var(--dg-ink-muted);
+  color: var(--dg-ink);
+}
+
+.btn-dg-danger {
+  background-color: var(--dg-crimson-soft);
+  border: 1px solid var(--dg-crimson-border);
+  color: var(--dg-crimson);
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+}
+
+.btn-dg-danger:hover {
+  background-color: var(--dg-crimson);
+  border-color: var(--dg-crimson);
+  color: #ffffff;
+}
+
+/* Badges & Risk Pills */
+.dg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  line-height: 1.25;
+  border: 1px solid transparent;
+}
+
+.dg-badge-high {
+  background-color: var(--dg-crimson-soft);
+  color: var(--dg-crimson);
+  border-color: var(--dg-crimson-border);
+}
+
+.dg-badge-medium {
+  background-color: var(--dg-amber-soft);
+  color: var(--dg-amber);
+  border-color: var(--dg-amber-border);
+}
+
+.dg-badge-low {
+  background-color: var(--dg-sage-soft);
+  color: var(--dg-sage);
+  border-color: var(--dg-sage-border);
+}
+
+.dg-badge-neutral {
+  background-color: var(--dg-subtle);
+  color: var(--dg-ink-secondary);
+  border-color: var(--dg-border);
+}
+
+/* Alerts */
+.dg-alert {
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--dg-border);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.dg-alert-success {
+  background-color: var(--dg-sage-soft);
+  border-color: var(--dg-sage-border);
+  color: var(--dg-sage);
+}
+
+.dg-alert-warning {
+  background-color: var(--dg-amber-soft);
+  border-color: var(--dg-amber-border);
+  color: var(--dg-amber);
+}
+
+.dg-alert-danger {
+  background-color: var(--dg-crimson-soft);
+  border-color: var(--dg-crimson-border);
+  color: var(--dg-crimson);
+}
+
+/* Tables */
+.dg-table {
+  width: 100%;
+  margin-bottom: 0;
+  border-collapse: collapse;
+}
+
+.dg-table thead th {
+  background-color: var(--dg-subtle);
+  color: var(--dg-ink-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.72rem 0.9rem;
+  border-bottom: 1px solid var(--dg-border);
+  white-space: nowrap;
+}
+
+.dg-table tbody td {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--dg-border);
+  vertical-align: middle;
+  font-size: 0.9rem;
+}
+
+.dg-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.dg-table tbody tr:hover {
+  background-color: #faf8f3;
+}
+
+/* Hero / Overview editorial blocks */
+.dg-hero-shell {
+  background-color: var(--dg-surface);
+  border: 1px solid var(--dg-border);
+  border-radius: 14px;
+  padding: 2rem;
+}
+
+.dg-workflow-step {
+  border-left: 3px solid var(--dg-pine);
+  padding: 0.5rem 0 0.5rem 0.9rem;
+}
+
+.dg-example-box {
+  background-color: #faf8f4;
+  border: 1px solid var(--dg-border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+/* Upload Dropzone */
+.dg-dropzone {
+  border: 2px dashed var(--dg-border-strong);
+  border-radius: 12px;
+  background-color: #faf8f3;
+  padding: 2.1rem 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.dg-dropzone:hover,
+.dg-dropzone.is-dragover {
+  border-color: var(--dg-pine);
+  background-color: var(--dg-pine-soft);
+}
+
+.dg-file-chosen {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  background-color: var(--dg-pine-soft);
+  border: 1px solid var(--dg-pine-border);
+  color: var(--dg-pine);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* Pagination override */
+.pagination .page-link {
+  color: var(--dg-pine);
+  border-color: var(--dg-border);
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--dg-pine);
+  border-color: var(--dg-pine);
+  color: #ffffff;
+}
+
+.pagination .page-link:hover {
+  background-color: var(--dg-subtle);
+  color: var(--dg-pine-hover);
+}
+
+/* Footer */
+.dg-footer {
+  background-color: var(--dg-charcoal);
+  color: #d7d2c8;
+  padding: 1.1rem 0;
+  font-size: 0.84rem;
+  margin-top: auto;
+}
+
+.dg-footer a {
+  color: #f5f2eb;
+  text-decoration: underline;
+}

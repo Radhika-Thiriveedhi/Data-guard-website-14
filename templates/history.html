@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Scan History — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <span class="dg-section-label">Local Audit Ledger</span>
+    <h1 class="dg-page-title">Previous Privacy Scans</h1>
+    <p class="dg-page-lead">Review past risk assessments, compare two scans side-by-side, or remove entries from local storage.</p>
+  </div>
+  {% if scans %}
+    <form method="post" action="{{ url_for('history.clear_scan_history') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button
+        type="submit"
+        class="btn btn-sm btn-dg-danger"
+        data-confirm="Clear all stored scan history from the local database?"
+      >Clear All History</button>
+    </form>
+  {% endif %}
+</div>
+
+<div class="dg-card p-3 mb-4">
+  <form method="get" action="{{ url_for('history.scan_history') }}" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold" for="dgHistSearch">Search Filename or Scan ID</label>
+      <input id="dgHistSearch" name="q" type="search" value="{{ search_query }}" class="form-control form-control-sm" placeholder="e.g. customers.csv or DG-2026" />
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold" for="dgHistRisk">Risk Level</label>
+      <select id="dgHistRisk" name="risk" class="form-select form-select-sm">
+        <option value="">All Risk Levels</option>
+        <option value="High" {% if risk_filter == 'High' %}selected{% endif %}>High</option>
+        <option value="Medium" {% if risk_filter == 'Medium' %}selected{% endif %}>Medium</option>
+        <option value="Low" {% if risk_filter == 'Low' %}selected{% endif %}>Low</option>
+        <option value="Clean" {% if risk_filter == 'Clean' %}selected{% endif %}>Clean</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold" for="dgHistType">Format</label>
+      <select id="dgHistType" name="type" class="form-select form-select-sm">
+        <option value="">All Formats</option>
+        <option value="csv" {% if type_filter == 'csv' %}selected{% endif %}>CSV</option>
+        <option value="txt" {% if type_filter == 'txt' %}selected{% endif %}>TXT</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex justify-content-md-end gap-2">
+      <button type="submit" class="btn btn-sm btn-dg-primary">Filter</button>
+      <a href="{{ url_for('history.scan_history') }}" class="btn btn-sm btn-dg-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+{% if scans | length >= 2 %}
+<div class="dg-card p-3 mb-4">
+  <form method="get" action="{{ url_for('history.scan_history') }}" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small fw-semibold" for="dgCompareA">Compare Baseline Scan</label>
+      <select id="dgCompareA" name="compare_a" class="form-select form-select-sm">
+        <option value="">Choose first scan...</option>
+        {% for s in scans %}
+          <option value="{{ s.id }}" {% if compare_a_id == s.id %}selected{% endif %}>
+            {{ s.scan_uid }} — {{ s.original_filename }} ({{ s.risk_level }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-5">
+      <label class="form-label small fw-semibold" for="dgCompareB">Against Scan</label>
+      <select id="dgCompareB" name="compare_b" class="form-select form-select-sm">
+        <option value="">Choose second scan...</option>
+        {% for s in scans %}
+          <option value="{{ s.id }}" {% if compare_b_id == s.id %}selected{% endif %}>
+            {{ s.scan_uid }} — {{ s.original_filename }} ({{ s.risk_level }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 text-md-end">
+      <button type="submit" class="btn btn-sm btn-dg-ochre w-100">Compare</button>
+    </div>
+  </form>
+
+  {% if compare_pair %}
+    {% set a, b = compare_pair %}
+    <div class="row g-3 mt-2 pt-3 border-top">
+      <div class="col-md-6">
+        <div class="dg-card-muted p-3">
+          <div class="font-mono small text-muted">{{ a.scan_uid }}</div>
+          <div class="fw-bold">{{ a.original_filename }}</div>
+          <div class="small mt-1">
+            Risk: <span class="dg-badge {{ a.risk_level | risk_badge_class }}">{{ a.risk_level }} ({{ a.risk_score }}/100)</span>
+            &middot; Findings: <strong>{{ a.total_findings }}</strong>
+            &middot; Emails: {{ a.email_count }}, Phones: {{ a.phone_count }}, IDs: {{ a.id_count }}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="dg-card-muted p-3">
+          <div class="font-mono small text-muted">{{ b.scan_uid }}</div>
+          <div class="fw-bold">{{ b.original_filename }}</div>
+          <div class="small mt-1">
+            Risk: <span class="dg-badge {{ b.risk_level | risk_badge_class }}">{{ b.risk_level }} ({{ b.risk_score }}/100)</span>
+            &middot; Findings: <strong>{{ b.total_findings }}</strong>
+            &middot; Emails: {{ b.email_count }}, Phones: {{ b.phone_count }}, IDs: {{ b.id_count }}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="dg-card overflow-hidden">
+  {% if scans %}
+    <div class="table-responsive">
+      <table class="dg-table">
+        <thead>
+          <tr>
+            <th>Scan ID</th>
+            <th>Filename</th>
+            <th>Format</th>
+            <th>Rows</th>
+            <th>Emails</th>
+            <th>Phones</th>
+            <th>IDs</th>
+            <th>Risk</th>
+            <th>Screened</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for scan in scans %}
+          <tr>
+            <td class="font-mono small">{{ scan.scan_uid }}</td>
+            <td class="fw-semibold">{{ scan.original_filename }}</td>
+            <td><span class="dg-badge dg-badge-neutral text-uppercase">{{ scan.file_type }}</span></td>
+            <td class="tabular-nums">{{ scan.row_count }}</td>
+            <td class="tabular-nums">{{ scan.email_count }}</td>
+            <td class="tabular-nums">{{ scan.phone_count }}</td>
+            <td class="tabular-nums">{{ scan.id_count }}</td>
+            <td><span class="dg-badge {{ scan.risk_level | risk_badge_class }}">{{ scan.risk_level }} ({{ scan.risk_score }})</span></td>
+            <td class="small text-muted">{{ scan.created_at | format_timestamp }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('scan.scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-dg-primary">Results</a>
+              <a href="{{ url_for('preview.data_preview', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">Preview</a>
+              <form method="post" action="{{ url_for('history.delete_scan_record', scan_id=scan.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button
+                  type="submit"
+                  class="btn btn-sm btn-dg-danger"
+                  data-confirm="Delete scan record {{ scan.scan_uid }}?"
+                >Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="p-5 text-center text-muted">
+      No matching scan records found. <a href="{{ url_for('upload.upload_file') }}" class="fw-semibold">Scan a file</a> to start building history.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

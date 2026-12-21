@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Reports — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <span class="dg-section-label">Export &amp; Compliance Artifacts</span>
+    <h1 class="dg-page-title">Privacy Reports &amp; Sanitized Exports</h1>
+    <p class="dg-page-lead">
+      Download ReportLab PDF summaries, sanitized CSV/TXT datasets, or structured JSON logs. Raw sensitive values are never included.
+    </p>
+  </div>
+  <a href="{{ url_for('upload.upload_file') }}" class="btn btn-dg-primary">Scan Another File</a>
+</div>
+
+<div class="dg-card overflow-hidden">
+  {% if scans %}
+    <div class="table-responsive">
+      <table class="dg-table">
+        <thead>
+          <tr>
+            <th>Scan ID</th>
+            <th>Filename</th>
+            <th>Findings</th>
+            <th>Sensitive Cols</th>
+            <th>Risk</th>
+            <th>Created</th>
+            <th class="text-end">Downloads</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for scan in scans %}
+          <tr>
+            <td class="font-mono small">{{ scan.scan_uid }}</td>
+            <td class="fw-semibold">
+              <a href="{{ url_for('scan.scan_results', scan_id=scan.id) }}">{{ scan.original_filename }}</a>
+            </td>
+            <td class="tabular-nums">{{ scan.total_findings }}</td>
+            <td class="tabular-nums">{{ scan.sensitive_columns_count }}</td>
+            <td><span class="dg-badge {{ scan.risk_level | risk_badge_class }}">{{ scan.risk_level }} ({{ scan.risk_score }})</span></td>
+            <td class="small text-muted">{{ scan.created_at | format_timestamp }}</td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('report.download_pdf_report', scan_id=scan.id) }}" class="btn btn-sm btn-dg-primary">PDF Report</a>
+              <a href="{{ url_for('report.download_masked_data', scan_id=scan.id) }}" class="btn btn-sm btn-dg-ochre">Masked {{ scan.file_type | upper }}</a>
+              <a href="{{ url_for('report.download_json_summary', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">JSON</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="p-5 text-center text-muted">
+      No scans are available yet for reporting. <a href="{{ url_for('upload.upload_file') }}" class="fw-semibold">Upload a file</a> to generate your first privacy report.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

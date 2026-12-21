@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Risk Details: {{ scan.original_filename }} — {{ app_name }}{% endblock %}
+
+{% block context_bar %}
+<div class="dg-context-subbar">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="font-mono small fw-semibold text-muted">{{ scan.scan_uid }}</span>
+      <span class="fw-bold">{{ scan.original_filename }}</span>
+      <span class="dg-badge {{ scan.risk_level | risk_badge_class }}">{{ scan.risk_level }} Risk</span>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('scan.scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">Summary</a>
+      <a href="{{ url_for('preview.data_preview', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">Masked Preview</a>
+      <a href="{{ url_for('scan.risk_details', scan_id=scan.id) }}" class="btn btn-sm btn-dg-primary">Risk Details</a>
+      <a href="{{ url_for('report.download_pdf_report', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">PDF Report</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <span class="dg-section-label">Granular Audit Log</span>
+  <h1 class="dg-page-title">Detected Findings &amp; Duplicate Clusters</h1>
+  <p class="dg-page-lead">All values shown below are masked; duplicate detection uses salted SHA-256 fingerprints.</p>
+</div>
+
+{% if scan.duplicate_clusters %}
+<div class="dg-card p-4 mb-4">
+  <span class="dg-section-label d-block mb-1">Duplicate Exposure Detection</span>
+  <h2 class="h5 fw-bold mb-3">Repeated Sensitive Values Across Rows</h2>
+  <div class="table-responsive">
+    <table class="dg-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Rule</th>
+          <th>Masked Value</th>
+          <th>Occurrences</th>
+          <th>Rows / Lines</th>
+          <th>Columns</th>
+          <th>Risk</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cluster in scan.duplicate_clusters %}
+        <tr>
+          <td><span class="dg-badge dg-badge-neutral">{{ cluster.category | category_label }}</span></td>
+          <td class="small fw-semibold">{{ cluster.rule_name }}</td>
+          <td class="font-mono"><span class="dg-mask-chip">{{ cluster.masked_value }}</span></td>
+          <td class="tabular-nums fw-bold">{{ cluster.occurrences }}x</td>
+          <td class="font-mono small">{{ cluster.rows_list }}</td>
+          <td class="font-mono small">{{ cluster.columns_list }}</td>
+          <td><span class="dg-badge {{ cluster.risk_level | risk_badge_class }}">{{ cluster.risk_level }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="dg-card p-3 mb-3">
+  <form method="get" action="{{ url_for('scan.risk_details', scan_id=scan.id) }}" class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold" for="dgFilterCat">Category</label>
+      <select id="dgFilterCat" name="category" class="form-select form-select-sm">
+        <option value="">All Categories</option>
+        <option value="email" {% if active_category == 'email' %}selected{% endif %}>Email Address</option>
+        <option value="phone" {% if active_category == 'phone' %}selected{% endif %}>Phone Number</option>
+        <option value="id" {% if active_category == 'id' %}selected{% endif %}>IDs &amp; Tokens</option>
+        <option value="keyword" {% if active_category == 'keyword' %}selected{% endif %}>Keywords &amp; Secrets</option>
+        <option value="custom" {% if active_category == 'custom' %}selected{% endif %}>Custom Rules</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold" for="dgFilterRisk">Risk Level</label>
+      <select id="dgFilterRisk" name="risk" class="form-select form-select-sm">
+        <option value="">All Levels</option>
+        <option value="High" {% if active_risk == 'High' %}selected{% endif %}>High</option>
+        <option value="Medium" {% if active_risk == 'Medium' %}selected{% endif %}>Medium</option>
+        <option value="Low" {% if active_risk == 'Low' %}selected{% endif %}>Low</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold" for="dgFilterSearch">Search Column / Masked Text</label>
+      <input id="dgFilterSearch" name="q" type="search" value="{{ search_query }}" class="form-control form-control-sm" placeholder="e.g. Email, SSN, gmail" />
+    </div>
+    <div class="col-md-2">
+      <div class="form-check mb-1">
+        <input class="form-check-input" type="checkbox" id="dgDupOnly" name="duplicates" value="1" {% if duplicates_only %}checked{% endif %} />
+        <label class="form-check-label small fw-semibold" for="dgDupOnly">Duplicates only</label>
+      </div>
+    </div>
+    <div class="col-md-2 text-md-end d-flex gap-2 justify-content-md-end">
+      <button type="submit" class="btn btn-sm btn-dg-primary">Filter</button>
+      <a href="{{ url_for('scan.risk_details', scan_id=scan.id) }}" class="btn btn-sm btn-dg-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="dg-card overflow-hidden">
+  {% if findings %}
+    <div class="table-responsive">
+      <table class="dg-table">
+        <thead>
+          <tr>
+            <th>Row</th>
+            <th>Column</th>
+            <th>Category</th>
+            <th>Rule</th>
+            <th>Masked Value</th>
+            <th>Masked Context</th>
+            <th>Confidence</th>
+            <th>Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in findings %}
+          <tr>
+            <td class="font-mono small">#{{ item.row_number }}</td>
+            <td class="font-mono small fw-semibold">{{ item.column_name }}</td>
+            <td><span class="dg-badge dg-badge-neutral">{{ item.category | category_label }}</span></td>
+            <td class="small">
+              {{ item.rule_name }}
+              {% if item.is_duplicate %}
+                <span class="dg-badge dg-badge-medium ms-1">Duplicate</span>
+              {% endif %}
+            </td>
+            <td><span class="dg-mask-chip">{{ item.masked_value }}</span></td>
+            <td class="font-mono small text-muted">{{ item.masked_context }}</td>
+            <td class="tabular-nums small">{{ item.confidence }}%</td>
+            <td><span class="dg-badge {{ item.risk_level | risk_badge_class }}">{{ item.risk_level }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="p-4 text-center text-muted">
+      No findings match the current filter criteria.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
