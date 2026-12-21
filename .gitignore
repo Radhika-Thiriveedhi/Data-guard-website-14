@@ -1,31 +1,10 @@
-# Python bytecode & environments
 __pycache__/
 *.py[cod]
-*$py.class
-.venv/
-venv/
-env/
 .pytest_cache/
 .coverage
 htmlcov/
-
-# Local secrets & environment overrides
+instance/
+uploads/
+generated_reports/
 .env
-.env.local
-
-# SQLite runtime database
-instance/*.db
-instance/*.sqlite
-instance/*.sqlite3
-
-# Uploaded & generated runtime files
-uploads/*
-!uploads/.gitkeep
-generated_reports/*
-!generated_reports/.gitkeep
-
-# IDE & OS metadata
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
+*.db
