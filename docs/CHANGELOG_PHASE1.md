@@ -8,3 +8,7 @@
 
 - Added `/api/health`, `/api/metrics/overview`, `/api/scans*`, `/api/rules`, and `/api/diagnostics`.
 - Added scanner diagnostics, redaction policy, and structural batch verifier modules with pytest coverage.
+
+## Status: Verified
+
+Phase 1 modules, JSON API routes, and template macros verified.
