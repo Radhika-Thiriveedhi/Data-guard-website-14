@@ -49,3 +49,46 @@ def api_list_scans():
     limit = min(200, max(1, request.args.get("limit", default=50, type=int)))
     items = ScanModel.list_scans(search=search, risk_level=risk, file_type=ftype, limit=limit)
     return jsonify({"ok": True, "count": len(items), "scans": items})
+
+
+@api_bp.route("/scans/<int:scan_id>")
+def api_get_scan(scan_id: int):
+    """Fetch masked scan summary metadata without raw source records."""
+    scan, err = _load_scan_or_404(scan_id)
+    if err is not None:
+        return err
+    summary_payload = {
+        key: scan[key]
+        for key in (
+            "id",
+            "scan_uid",
+            "original_filename",
+            "file_type",
+            "row_count",
+            "column_count",
+            "total_findings",
+            "sensitive_columns_count",
+            "risk_score",
+            "risk_level",
+            "upload_purged",
+            "created_at",
+        )
+        if key in scan
+    }
+    return jsonify({"ok": True, "scan": summary_payload})
+
+
+@api_bp.route("/scans/<int:scan_id>/findings")
+def api_get_scan_findings(scan_id: int):
+    """Return filtered masked findings for an existing scan."""
+    scan, err = _load_scan_or_404(scan_id)
+    if err is not None:
+        return err
+    findings = ScanModel.get_findings(
+        scan_id=scan["id"],
+        category=request.args.get("category", "").strip(),
+        risk_level=request.args.get("risk", "").strip(),
+        duplicates_only=request.args.get("duplicates", "") == "1",
+        search=request.args.get("q", "").strip(),
+    )
+    return jsonify({"ok": True, "scan_uid": scan["scan_uid"], "count": len(findings), "findings": findings})
