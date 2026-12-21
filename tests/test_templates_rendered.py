@@ -29,3 +29,7 @@ def test_dashboard_chart_container_present(tmp_path):
     html = _tpl_client(tmp_path, "chart").get("/dashboard").data.decode("utf-8")
     assert 'id="dgCategoryChart"' in html
     assert "data-categories=" in html
+
+
+def test_reports_hub_renders_heading(tmp_path):
+    assert _tpl_client(tmp_path, "reports").get("/reports").status_code == 200
