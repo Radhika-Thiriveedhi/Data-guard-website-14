@@ -22,3 +22,10 @@ def test_generate_pdf_report_outputs_pdf(tmp_path):
     }
     generate_pdf_report(sample_scan, out)
     assert out.read_bytes().startswith(b"%PDF-")
+
+
+def test_format_byte_size_units():
+    from utils.helpers import format_byte_size
+    assert format_byte_size(512) == "512 B"
+    assert format_byte_size(2048) == "2.0 KB"
+    assert format_byte_size(1048576) == "1.00 MB"
