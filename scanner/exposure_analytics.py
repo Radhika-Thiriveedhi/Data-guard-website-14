@@ -33,3 +33,27 @@ def compute_row_exposure_density(total_findings: int, row_count: int) -> Dict[st
     else:
         band = "Low"
     return {"findings": findings, "row_count": safe_rows, "density_per_row": density, "band": band}
+
+
+def rank_exposure_hotspots(column_profiles: List[Dict[str, Any]], limit: int = 5) -> List[Dict[str, Any]]:
+    """Return top sensitive columns ordered by risk score and finding count."""
+    def _hits(col: Dict[str, Any]) -> int:
+        return int(col.get("findings_count", col.get("total_hits", 0)))
+
+    def _score(col: Dict[str, Any]) -> int:
+        return int(col.get("risk_score", col.get("sensitivity_score", 0)))
+
+    sensitive = [col for col in column_profiles if col.get("is_sensitive") or _hits(col) > 0]
+    ordered = sorted(
+        sensitive,
+        key=lambda col: (-_score(col), -_hits(col), str(col.get("column_name", ""))),
+    )
+    return [
+        {
+            "column_name": str(col.get("column_name", "")),
+            "findings_count": _hits(col),
+            "risk_score": _score(col),
+            "is_multi_type": bool(col.get("is_multi_type", len(col.get("detected_categories", [])) > 1)),
+        }
+        for col in ordered[: max(1, int(limit))]
+    ]
