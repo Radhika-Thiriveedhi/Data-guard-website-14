@@ -75,3 +75,10 @@ def test_empty_workspace_exposure_safe_zeros():
     assert res["high_risk_rate_pct"] == 0.0
     assert res["alert_band"] == "Clear"
     assert all(row["share_pct"] == 0.0 for row in res["category_breakdown"])
+
+
+def test_single_clean_scan_exposure():
+    from scanner.exposure_analytics import summarize_scan_exposure
+    res = summarize_scan_exposure({"scan_uid": "DG-CLEAN", "total_findings": 0, "row_count": 20, "column_profiles": []})
+    assert res["density"]["band"] == "None"
+    assert res["hotspots"] == []
