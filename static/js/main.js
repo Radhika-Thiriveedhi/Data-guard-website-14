@@ -21,3 +21,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+
+function initLiveRegionAnnouncements() {
+  const alerts = document.querySelectorAll(".dg-alert[role='alert']");
+  alerts.forEach((el) => {
+    if (!el.hasAttribute("aria-live")) {
+      el.setAttribute("aria-live", "polite");
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", initLiveRegionAnnouncements);
