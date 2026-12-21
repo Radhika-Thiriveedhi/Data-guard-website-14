@@ -19,3 +19,7 @@ def test_home_and_dashboard_render_landmarks_and_cards(tmp_path):
         body = client.get(route).data.decode("utf-8")
         assert 'aria-label="Primary navigation"' in body
         assert "Local Screening" in body
+
+
+def test_404_template_renders_gracefully(tmp_path):
+    assert _tpl_client(tmp_path, "nf").get("/nonexistent-dg-page").status_code == 404
