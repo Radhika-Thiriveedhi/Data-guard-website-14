@@ -98,3 +98,15 @@ pytest
 ## Privacy & Screening Disclaimer
 
 DataGuard never stores raw sensitive values in SQLite scan history, UI findings logs, or generated PDF/JSON reports. Detection is pattern-based and can produce false positives or miss unfamiliar formats; treat DataGuard as a preventive screening aid rather than a formal guarantee of regulatory compliance.
+
+## JSON API Endpoints
+
+- `GET /api/health` & `GET /api/diagnostics`
+- `GET /api/metrics/overview` & `GET /api/scans`
+- See [docs/API_REFERENCE.md](docs/API_REFERENCE.md) for payload schemas.
+
+## Documentation Index
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Security Controls](docs/SECURITY.md)
+- [Testing Guide](docs/TESTING_GUIDE.md)
