@@ -1,0 +1,9 @@
+{% macro kpi_card(label, value, note, accent="pine") %}
+<div class="col-md-3 col-sm-6">
+  <div class="dg-kpi-card dg-kpi-accent-{{ accent }}">
+    <div class="dg-kpi-label">{{ label }}</div>
+    <div class="dg-kpi-value">{{ value }}</div>
+    <div class="dg-kpi-note">{{ note }}</div>
+  </div>
+</div>
+{% endmacro %}
