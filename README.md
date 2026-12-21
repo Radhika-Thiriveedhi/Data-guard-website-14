@@ -110,3 +110,7 @@ DataGuard never stores raw sensitive values in SQLite scan history, UI findings 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Security Controls](docs/SECURITY.md)
 - [Testing Guide](docs/TESTING_GUIDE.md)
+
+## Quality & Continuous Integration
+
+Every pull request is gated by pytest, static hygiene/duplication scanning (`scripts/check_quality.py`), and offline Flask smoke checks (`scripts/verify_platform.py`).
