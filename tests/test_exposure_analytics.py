@@ -26,3 +26,16 @@ def test_row_exposure_density_and_alert_bands():
     assert classify_workspace_alert_band(60.0) == "Action-Required"
     assert classify_workspace_alert_band(20.0) == "Watch"
     assert classify_workspace_alert_band(5.0) == "Clear"
+
+
+def test_hotspot_ranking_and_recurrence():
+    hotspots = rank_exposure_hotspots(
+        [
+            {"column_name": "Notes", "total_hits": 2, "sensitivity_score": 40, "is_sensitive": True},
+            {"column_name": "Email", "total_hits": 5, "sensitivity_score": 90, "is_sensitive": True},
+        ],
+        limit=1,
+    )
+    assert len(hotspots) == 1
+    assert hotspots[0]["column_name"] == "Email"
+    assert calculate_duplicate_recurrence(2, 4)["recurrence_pct"] == 50.0
