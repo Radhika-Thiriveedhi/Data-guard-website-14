@@ -345,3 +345,13 @@ def generate_pdf_report(scan: Dict[str, Any], output_path: Path) -> Path:
 
     doc.build(elements)
     return output_path
+
+
+def format_byte_size(num_bytes: int) -> str:
+    """Format byte size into concise B/KB/MB string."""
+    size = max(0, int(num_bytes))
+    if size < 1024:
+        return f"{size} B"
+    if size < 1024 * 1024:
+        return f"{size / 1024:.1f} KB"
+    return f"{size / (1024 * 1024):.2f} MB"
