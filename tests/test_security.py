@@ -55,3 +55,10 @@ def test_security_headers_include_coop(tmp_path):
     resp = client.get("/")
     assert resp.status_code == 200
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_default_upload_purges_staging_directory(tmp_path):
+    client, cfg = _sec_client(tmp_path, "purge_auto")
+    tok = re.search(rb'name="csrf_token"\s+value="([^"]+)"', client.get("/upload").data).group(1).decode()
+    client.post("/upload", data={"csrf_token": tok, "file": (io.BytesIO(b"A,Email\nBob,bob@example.com\n"), "tmp.csv")}, content_type="multipart/form-data")
+    assert list(cfg.UPLOAD_FOLDER.glob("*")) == []
