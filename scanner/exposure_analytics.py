@@ -57,3 +57,11 @@ def rank_exposure_hotspots(column_profiles: List[Dict[str, Any]], limit: int = 5
         }
         for col in ordered[: max(1, int(limit))]
     ]
+
+
+def calculate_duplicate_recurrence(duplicate_count: int, total_findings: int) -> Dict[str, Any]:
+    """Compute share of findings belonging to repeated value fingerprints."""
+    dups = max(0, int(duplicate_count))
+    total = max(0, int(total_findings))
+    ratio = round((dups / total) * 100.0, 1) if total > 0 else 0.0
+    return {"duplicate_groups": dups, "recurrence_pct": min(100.0, ratio)}
