@@ -17,34 +17,10 @@
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-md-3 col-sm-6">
-    <div class="dg-kpi-card dg-kpi-accent-pine">
-      <div class="dg-kpi-label">Total Files Scanned</div>
-      <div class="dg-kpi-value">{{ metrics.total_scans }}</div>
-      <div class="dg-kpi-note">Avg risk score: <strong>{{ metrics.avg_risk_score }}</strong>/100</div>
-    </div>
-  </div>
-  <div class="col-md-3 col-sm-6">
-    <div class="dg-kpi-card dg-kpi-accent-amber">
-      <div class="dg-kpi-label">Sensitive Values Detected</div>
-      <div class="dg-kpi-value">{{ metrics.total_findings }}</div>
-      <div class="dg-kpi-note">{{ metrics.category_totals.duplicates }} repeated value group(s)</div>
-    </div>
-  </div>
-  <div class="col-md-3 col-sm-6">
-    <div class="dg-kpi-card dg-kpi-accent-crimson">
-      <div class="dg-kpi-label">High-Risk Files</div>
-      <div class="dg-kpi-value">{{ metrics.high_risk_files }}</div>
-      <div class="dg-kpi-note">{{ metrics.medium_risk_files }} medium &middot; {{ metrics.low_risk_files + metrics.clean_files }} low/clean</div>
-    </div>
-  </div>
-  <div class="col-md-3 col-sm-6">
-    <div class="dg-kpi-card dg-kpi-accent-sage">
-      <div class="dg-kpi-label">Clean / Low-Risk Files</div>
-      <div class="dg-kpi-value">{{ metrics.clean_files + metrics.low_risk_files }}</div>
-      <div class="dg-kpi-note">Minimal or no leakage flagged</div>
-    </div>
-  </div>
+  {{ kpi_card("Total Files Scanned", metrics.total_scans, "Avg risk score: " ~ metrics.avg_risk_score ~ "/100", "pine") }}
+  {{ kpi_card("Sensitive Values Detected", metrics.total_findings, metrics.category_totals.duplicates ~ " repeated value group(s)", "amber") }}
+  {{ kpi_card("High-Risk Files", metrics.high_risk_files, metrics.medium_risk_files ~ " medium · " ~ (metrics.low_risk_files + metrics.clean_files) ~ " low/clean", "crimson") }}
+  {{ kpi_card("Clean / Low-Risk Files", metrics.clean_files + metrics.low_risk_files, "Minimal or no leakage flagged", "sage") }}
 </div>
 
 <div class="row g-4 mb-4">
