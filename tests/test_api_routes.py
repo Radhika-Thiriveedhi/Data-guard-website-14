@@ -60,3 +60,10 @@ def test_api_columns_endpoint_returns_list(tmp_path):
     sid = client.get("/api/scans").get_json()["scans"][0]["id"]
     cols = client.get(f"/api/scans/{sid}/columns").get_json()["columns"]
     assert any(c["column_name"] == "Phone" and c["findings_count"] >= 1 for c in cols)
+
+
+def test_api_responses_carry_hardened_headers(tmp_path):
+    client = _make_client(tmp_path)
+    resp = client.get("/api/health")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
