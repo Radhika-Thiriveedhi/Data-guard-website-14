@@ -79,6 +79,7 @@ def summarize_workspace_exposure(metrics: Dict[str, Any]) -> Dict[str, Any]:
         "total_findings": int(metrics.get("total_findings", 0)),
         "avg_risk_score": float(metrics.get("avg_risk_score", 0.0)),
         "high_risk_rate_pct": high_rate,
+        "alert_band": classify_workspace_alert_band(high_rate),
         "category_breakdown": breakdown,
         "duplicate_recurrence": calculate_duplicate_recurrence(
             int(totals.get("duplicates", 0)),
@@ -100,3 +101,13 @@ def summarize_scan_exposure(scan: Dict[str, Any]) -> Dict[str, Any]:
             int(scan.get("total_findings", 0)),
         ),
     }
+
+
+def classify_workspace_alert_band(high_risk_rate_pct: float) -> str:
+    """Classify workspace exposure level by high-risk dataset share."""
+    rate = float(high_risk_rate_pct)
+    if rate >= 50.0:
+        return "Action-Required"
+    if rate >= 15.0:
+        return "Watch"
+    return "Clear"
