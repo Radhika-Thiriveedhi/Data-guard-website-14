@@ -1,0 +1,50 @@
+"""Unit tests for security headers, safe redirect checks, and config audit."""
+
+import io
+import re
+
+import pytest
+
+from app import create_app
+from config import TestConfig
+from utils.security import audit_environment_config, is_safe_redirect_url
+
+
+def _sec_client(tmp_path, name: str = "sec"):
+    class LocalCfg(TestConfig):
+        INSTANCE_DIR = tmp_path / f"instance_{name}"
+        DATABASE_PATH = INSTANCE_DIR / f"{name}.db"
+        UPLOAD_FOLDER = tmp_path / f"uploads_{name}"
+        REPORT_FOLDER = tmp_path / f"reports_{name}"
+
+    return create_app(LocalCfg).test_client(), LocalCfg
+
+
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [
+        ("/dashboard", True),
+        ("/scan/12?view=masked", True),
+        ("//evil.example/steal", False),
+        ("https://external.example/phish", False),
+        ("/\\bad-path", False),
+        ("", False),
+    ],
+)
+def test_is_safe_redirect_url(target, expected):
+    assert is_safe_redirect_url(target) is expected
+
+
+def test_audit_environment_config_flags_weak_secret():
+    report = audit_environment_config(
+        {
+            "SECRET_KEY": "test-secret-key-not-for-production",
+            "CSRF_ENABLED": True,
+            "TESTING": True,
+            "DEBUG": False,
+            "MAX_CONTENT_LENGTH": 10 * 1024 * 1024,
+        }
+    )
+    assert report["csrf_enabled"] is True
+    assert report["weak_secret_warning"] is True
+    assert report["max_content_mb"] == 10.0
