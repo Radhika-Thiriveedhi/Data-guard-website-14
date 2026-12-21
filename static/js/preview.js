@@ -21,3 +21,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "/" && !event.ctrlKey && !event.metaKey) {
+    const active = document.activeElement?.tagName;
+    if (active === "INPUT" || active === "TEXTAREA") return;
+    const quickFilter = document.getElementById("dgPreviewInstantFilter");
+    if (quickFilter) {
+      event.preventDefault();
+      quickFilter.focus();
+      quickFilter.setAttribute("data-dg-preview-shortcut", "active");
+    }
+  }
+});
