@@ -85,3 +85,18 @@ def summarize_workspace_exposure(metrics: Dict[str, Any]) -> Dict[str, Any]:
             int(metrics.get("total_findings", 0)),
         ),
     }
+
+
+def summarize_scan_exposure(scan: Dict[str, Any]) -> Dict[str, Any]:
+    """Build an exposure analytics payload for a single completed scan record."""
+    cat_counts = {cat: int(scan.get(f"{cat}_count", 0)) for cat in CATEGORIES}
+    return {
+        "scan_uid": scan.get("scan_uid", ""),
+        "density": compute_row_exposure_density(int(scan.get("total_findings", 0)), int(scan.get("row_count", 0))),
+        "category_breakdown": compute_category_breakdown(cat_counts),
+        "hotspots": rank_exposure_hotspots(scan.get("column_profiles", []), limit=5),
+        "duplicate_recurrence": calculate_duplicate_recurrence(
+            int(scan.get("duplicate_count", 0)),
+            int(scan.get("total_findings", 0)),
+        ),
+    }
