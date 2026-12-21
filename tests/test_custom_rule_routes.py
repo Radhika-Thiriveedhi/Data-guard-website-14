@@ -39,3 +39,11 @@ def test_dry_run_api_rejects_without_csrf(tmp_path):
     client = _rules_client(tmp_path, "nocsrf")
     resp = client.post("/api/test-rule", json={"pattern": r"\d+", "sample_text": "123"})
     assert resp.status_code == 403
+
+
+def test_dry_run_api_invalid_regex_400(tmp_path):
+    client = _rules_client(tmp_path, "badregex")
+    tok = re.search(rb'name="csrf_token"\s+value="([^"]+)"', client.get("/upload").data).group(1).decode()
+    resp = client.post("/api/test-rule", headers={"X-CSRFToken": tok}, json={"pattern": "[broken", "sample_text": "abc"})
+    assert resp.status_code == 400
+    assert resp.get_json()["ok"] is False
