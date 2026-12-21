@@ -1,4 +1,47 @@
-/* Pure SVG/Canvas Dashboard visualizers — offline & zero-blue palette */
+/* Safe DOM Dashboard visualizers — offline & zero innerHTML sinks */
+
+function buildCategoryRow(item, maxVal, total) {
+  const pct = Math.round((item.value / maxVal) * 100);
+  const share = Math.round((item.value / total) * 100);
+
+  const row = document.createElement("div");
+  row.className = "mb-3";
+  row.setAttribute("data-category-row", item.key);
+
+  const header = document.createElement("div");
+  header.className = "d-flex justify-content-between align-items-baseline mb-1";
+
+  const labelEl = document.createElement("span");
+  labelEl.className = "fw-semibold small";
+  labelEl.textContent = item.label;
+
+  const metricEl = document.createElement("span");
+  metricEl.className = "font-mono small tabular-nums";
+  metricEl.style.color = "#515954";
+  metricEl.textContent = `${item.value} `;
+
+  const shareEl = document.createElement("span");
+  shareEl.className = "text-muted";
+  shareEl.textContent = `(${share}%)`;
+  metricEl.appendChild(shareEl);
+
+  header.appendChild(labelEl);
+  header.appendChild(metricEl);
+
+  const track = document.createElement("div");
+  track.className = "dg-bar-track";
+
+  const fill = document.createElement("div");
+  fill.style.width = `${pct}%`;
+  fill.style.height = "100%";
+  fill.style.backgroundColor = item.color;
+  fill.style.borderRadius = "999px";
+  track.appendChild(fill);
+
+  row.appendChild(header);
+  row.appendChild(track);
+  return row;
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   const chartContainer = document.getElementById("dgCategoryChart");
@@ -24,32 +67,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const maxVal = Math.max(1, ...series.map((s) => s.value));
   const total = series.reduce((acc, s) => acc + s.value, 0);
+  chartContainer.replaceChildren();
 
   if (total === 0) {
-    chartContainer.innerHTML =
-      '<div class="text-center py-4 text-muted small">Run your first file scan to populate category breakdown charts.</div>';
+    const emptyMsg = document.createElement("div");
+    emptyMsg.className = "text-center py-4 text-muted small";
+    emptyMsg.textContent = "Run your first file scan to populate category breakdown charts.";
+    chartContainer.appendChild(emptyMsg);
     return;
   }
 
-  const rowsHtml = series
-    .map((item) => {
-      const pct = Math.round((item.value / maxVal) * 100);
-      const share = Math.round((item.value / total) * 100);
-      return `
-        <div class="mb-3">
-          <div class="d-flex justify-content-between align-items-baseline mb-1">
-            <span class="fw-semibold small">${item.label}</span>
-            <span class="font-mono small tabular-nums" style="color: #515954;">
-              ${item.value} <span class="text-muted">(${share}%)</span>
-            </span>
-          </div>
-          <div class="dg-bar-track">
-            <div style="width: ${pct}%; height: 100%; background-color: ${item.color}; border-radius: 999px;"></div>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-
-  chartContainer.innerHTML = `<div class="w-100">${rowsHtml}</div>`;
+  const wrapper = document.createElement("div");
+  wrapper.className = "w-100";
+  series.forEach((item) => wrapper.appendChild(buildCategoryRow(item, maxVal, total)));
+  chartContainer.appendChild(wrapper);
 });
