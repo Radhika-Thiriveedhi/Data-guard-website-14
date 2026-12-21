@@ -30,3 +30,22 @@ def health_check():
             "config_posture": audit,
         }
     )
+
+
+@api_bp.route("/metrics/overview")
+def api_metrics_overview():
+    """Return aggregate privacy dashboard telemetry as JSON."""
+    metrics = ScanModel.get_dashboard_metrics()
+    rules = CustomRuleModel.list_rules(active_only=True)
+    return jsonify({"ok": True, "metrics": metrics, "active_rules_count": len(rules)})
+
+
+@api_bp.route("/scans")
+def api_list_scans():
+    """List recent scans with optional risk and file-type query filters."""
+    risk = request.args.get("risk", "").strip()
+    ftype = request.args.get("type", "").strip()
+    search = request.args.get("q", "").strip()
+    limit = min(200, max(1, request.args.get("limit", default=50, type=int)))
+    items = ScanModel.list_scans(search=search, risk_level=risk, file_type=ftype, limit=limit)
+    return jsonify({"ok": True, "count": len(items), "scans": items})
