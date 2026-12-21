@@ -182,3 +182,9 @@ def fingerprint_value(value: str, pepper: str = "dataguard-local") -> str:
         hashlib.sha256,
     ).hexdigest()
     return digest[:24]
+
+
+def short_fingerprint(digest_hex: str, length: int = 10) -> str:
+    """Return a compact uppercase prefix of a salted SHA-256 fingerprint."""
+    cleaned = (digest_hex or "").strip()
+    return cleaned[: max(4, min(32, int(length)))].upper()
