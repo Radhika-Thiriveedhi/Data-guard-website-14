@@ -23,3 +23,12 @@ def test_history_compare_pair_and_delete(tmp_path):
     scans = client.get("/api/scans").get_json()["scans"]
     resp = client.get(f"/history?compare_a={scans[0]['id']}&compare_b={scans[1]['id']}")
     assert resp.status_code == 200
+
+
+def test_history_clear_removes_records(tmp_path):
+    client = _history_client(tmp_path, "clear")
+    tok = re.search(rb'name="csrf_token"\s+value="([^"]+)"', client.get("/upload").data).group(1).decode()
+    client.post("/upload", data={"csrf_token": tok, "file": (io.BytesIO(b"A\nsafe\n"), "clean.csv")}, content_type="multipart/form-data")
+    resp = client.post("/history/clear", data={"csrf_token": tok}, follow_redirects=True)
+    assert resp.status_code == 200
+    assert client.get("/api/scans").get_json()["count"] == 0
