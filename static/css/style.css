@@ -522,3 +522,13 @@ textarea:focus-visible {
     display: none !important;
   }
 }
+
+
+@media print {
+  body,
+  .dg-card {
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+}
+/* dg-print-clean */
