@@ -74,3 +74,7 @@ def test_workspace_purge_rate_calculations():
     assert mixed["purged_scans"] == 1
     assert mixed["purge_rate_pct"] == 50.0
     assert mixed["partial_mode_scans"] == 1
+
+
+def test_grade_b_boundary():
+    assert evaluate_mask_strength_grade(90.0, 80.0) == "B"
