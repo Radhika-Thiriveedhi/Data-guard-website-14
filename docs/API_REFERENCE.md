@@ -16,3 +16,8 @@
 
 - `GET /api/analytics/exposure` — Workspace-wide exposure breakdown & density snapshot.
 - `GET /api/scans/<id>/exposure` — Per-scan density and hotspot ranking.
+
+## Masking Audit Endpoints
+
+- `GET /api/analytics/masking` — Workspace upload purge & masking mode metrics.
+- `GET /api/scans/<id>/masking-audit` — Per-scan completeness & remediation queue.
