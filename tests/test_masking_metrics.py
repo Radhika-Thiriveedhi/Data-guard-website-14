@@ -64,3 +64,17 @@ def test_missing_scan_masking_audit_404(tmp_path):
         UPLOAD_FOLDER = tmp_path / "up2"
         REPORT_FOLDER = tmp_path / "rep2"
     assert create_app(Cfg).test_client().get("/api/scans/7777/masking-audit").status_code == 404
+
+
+def test_workspace_purge_rate_calculations():
+    assert summarize_workspace_masking_posture([])["purge_rate_pct"] == 100.0
+    mixed = summarize_workspace_masking_posture(
+        [{"upload_purged": 1, "mask_mode": "partial"}, {"upload_purged": 0, "mask_mode": "redacted"}]
+    )
+    assert mixed["purged_scans"] == 1
+    assert mixed["purge_rate_pct"] == 50.0
+    assert mixed["partial_mode_scans"] == 1
+
+
+def test_grade_b_boundary():
+    assert evaluate_mask_strength_grade(90.0, 80.0) == "B"
