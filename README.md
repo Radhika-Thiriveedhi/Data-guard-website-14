@@ -114,3 +114,8 @@ DataGuard never stores raw sensitive values in SQLite scan history, UI findings 
 ## Quality & Continuous Integration
 
 Every pull request is gated by pytest, static hygiene/duplication scanning (`scripts/check_quality.py`), and offline Flask smoke checks (`scripts/verify_platform.py`).
+
+## Analytics Modules
+
+- Exposure density & PII distribution (`GET /api/analytics/exposure`) — [docs/EXPOSURE_ANALYTICS.md](docs/EXPOSURE_ANALYTICS.md)
+- Masking completeness & remediation queues (`GET /api/analytics/masking`) — [docs/MASKING_METRICS.md](docs/MASKING_METRICS.md)
