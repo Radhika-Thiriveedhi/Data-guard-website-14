@@ -78,3 +78,10 @@ def test_workspace_purge_rate_calculations():
 
 def test_grade_b_boundary():
     assert evaluate_mask_strength_grade(90.0, 80.0) == "B"
+
+
+def test_format_remediation_summary_output():
+    from scanner.masking_metrics import format_remediation_summary
+    assert format_remediation_summary([]) == "No sensitive columns require remediation."
+    msg = format_remediation_summary([{"column_name": "Email", "badge_label": "Critical"}])
+    assert "Email (Critical)" in msg

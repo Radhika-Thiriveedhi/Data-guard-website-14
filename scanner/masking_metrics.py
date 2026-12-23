@@ -89,3 +89,11 @@ def evaluate_mask_strength_grade(completeness_pct: float, purge_rate_pct: float)
     if avg >= 80.0:
         return "B"
     return "C"
+
+
+def format_remediation_summary(queue: List[Dict[str, Any]]) -> str:
+    """Create a one-line prioritized column summary string."""
+    if not queue:
+        return "No sensitive columns require remediation."
+    top = ", ".join(f"{item['column_name']} ({item['badge_label']})" for item in queue[:3])
+    return f"Priority columns: {top}"
