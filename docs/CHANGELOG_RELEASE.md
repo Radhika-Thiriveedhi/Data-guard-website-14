@@ -1,0 +1,4 @@
+# DataGuard v1.0.0 Release Notes
+
+- Deterministic CSV/TXT leakage screening across email, phone, Luhn cards, SSN/PAN/tokens, keywords, and custom regex rules.
+- Hardened HTTP response headers (`COOP`, `XFO`, `nosniff`), strict CSRF enforcement, zero `.innerHTML` JS sinks, and reusable Jinja macros.
