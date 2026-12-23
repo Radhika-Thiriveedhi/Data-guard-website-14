@@ -64,3 +64,18 @@ def audit_scan_masking_health(scan: Dict[str, Any]) -> Dict[str, Any]:
         "completeness": completeness,
         "remediation_queue": queue,
     }
+
+
+def summarize_workspace_masking_posture(scans: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Summarize upload purge coverage and masking modes across recent scans."""
+    total = len(scans)
+    purged = sum(1 for s in scans if int(s.get("upload_purged", 1)) == 1)
+    redacted_mode = sum(1 for s in scans if s.get("mask_mode") == "redacted")
+    purge_rate = round((purged / total) * 100.0, 1) if total > 0 else 100.0
+    return {
+        "evaluated_scans": total,
+        "purged_scans": purged,
+        "purge_rate_pct": purge_rate,
+        "redacted_mode_scans": redacted_mode,
+        "partial_mode_scans": total - redacted_mode,
+    }
