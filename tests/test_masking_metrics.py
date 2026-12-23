@@ -96,3 +96,8 @@ def test_masking_endpoint_headers(tmp_path):
     resp = create_app(Cfg).test_client().get("/api/analytics/masking")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_badge_score_clamping():
+    assert format_column_risk_badge(-10)["label"] == "Clean"
+    assert format_column_risk_badge(250)["label"] == "Critical"
