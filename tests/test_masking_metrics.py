@@ -55,3 +55,12 @@ def test_masking_analytics_api_routes(tmp_path):
     audit = client.get(f"/api/scans/{sid}/masking-audit").get_json()
     assert audit["ok"] is True
     assert audit["audit"]["completeness"]["completeness_pct"] == 100.0
+
+
+def test_missing_scan_masking_audit_404(tmp_path):
+    class Cfg(TestConfig):
+        INSTANCE_DIR = tmp_path / "inst2"
+        DATABASE_PATH = INSTANCE_DIR / "mask2.db"
+        UPLOAD_FOLDER = tmp_path / "up2"
+        REPORT_FOLDER = tmp_path / "rep2"
+    assert create_app(Cfg).test_client().get("/api/scans/7777/masking-audit").status_code == 404
