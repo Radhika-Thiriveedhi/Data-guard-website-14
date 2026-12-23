@@ -138,3 +138,14 @@ def api_scan_exposure(scan_id: int):
     if err is not None:
         return err
     return jsonify({"ok": True, "exposure": summarize_scan_exposure(scan)})
+
+
+@api_bp.route("/analytics/masking")
+def api_workspace_masking():
+    """Return workspace upload purge hygiene and masking mode telemetry."""
+    from scanner.masking_metrics import evaluate_mask_strength_grade, summarize_workspace_masking_posture
+
+    scans = ScanModel.list_scans(limit=200)
+    posture = summarize_workspace_masking_posture(scans)
+    posture["grade"] = evaluate_mask_strength_grade(100.0, posture["purge_rate_pct"])
+    return jsonify({"ok": True, "masking": posture})
