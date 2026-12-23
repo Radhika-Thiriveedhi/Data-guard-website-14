@@ -47,7 +47,10 @@ def run_smoke_verification() -> dict:
                 raise RuntimeError("PDF export did not start with %PDF-")
         finally:
             pdf.close()
-        return {"ok": True, "scan_uid": scans[0]["scan_uid"], "total_findings": scans[0]["total_findings"]}
+        for extra in ("/api/analytics/exposure", "/api/analytics/masking", f"/api/scans/{sid}/exposure", f"/api/scans/{sid}/masking-audit"):
+            if client.get(extra).status_code != 200:
+                raise RuntimeError(f"Smoke GET {extra} failed")
+        return {"ok": True, "scan_uid": scans[0]["scan_uid"], "total_findings": scans[0]["total_findings"], "analytics_checked": True}
 
 
 def main() -> int:

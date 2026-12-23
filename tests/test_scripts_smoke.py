@@ -20,3 +20,9 @@ def test_collect_quality_report_structure():
     rep = collect_quality_report()
     assert rep["issues"] == []
     assert rep["html_dupes"] == 0
+
+
+def test_smoke_verifies_analytics_routes():
+    from scripts.verify_platform import run_smoke_verification
+    res = run_smoke_verification()
+    assert res.get("analytics_checked") is True
