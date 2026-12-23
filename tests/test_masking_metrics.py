@@ -85,3 +85,14 @@ def test_format_remediation_summary_output():
     assert format_remediation_summary([]) == "No sensitive columns require remediation."
     msg = format_remediation_summary([{"column_name": "Email", "badge_label": "Critical"}])
     assert "Email (Critical)" in msg
+
+
+def test_masking_endpoint_headers(tmp_path):
+    class Cfg(TestConfig):
+        INSTANCE_DIR = tmp_path / "inst3"
+        DATABASE_PATH = INSTANCE_DIR / "mask3.db"
+        UPLOAD_FOLDER = tmp_path / "up3"
+        REPORT_FOLDER = tmp_path / "rep3"
+    resp = create_app(Cfg).test_client().get("/api/analytics/masking")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
