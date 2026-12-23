@@ -120,3 +120,7 @@ Every pull request is gated by pytest, static hygiene/duplication scanning (`scr
 - Exposure density & PII distribution (`GET /api/analytics/exposure`) — [docs/EXPOSURE_ANALYTICS.md](docs/EXPOSURE_ANALYTICS.md)
 - Masking completeness & remediation queues (`GET /api/analytics/masking`) — [docs/MASKING_METRICS.md](docs/MASKING_METRICS.md)
 - [Contributor Ownership](docs/CONTRIBUTORS.md) & [Contribution Guide](docs/CONTRIBUTING_GUIDE.md)
+
+## Release Baseline
+
+Version `1.0.0` — Offline-verified CSV & TXT privacy screening platform.
