@@ -17,3 +17,8 @@ def test_repo_hygiene_and_duplication_zero():
 def test_wsgi_application_instance_valid():
     assert wsgi.application is not None
     assert wsgi.application.url_map is not None
+
+
+def test_sample_datasets_present():
+    samples = {p.name for p in (ROOT / "sample_data").glob("*")}
+    assert {"sample_customers.csv", "sample_employees.csv", "sample_notes.txt"}.issubset(samples)
