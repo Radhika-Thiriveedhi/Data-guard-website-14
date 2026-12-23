@@ -30,3 +30,37 @@ def format_column_risk_badge(score: int) -> Dict[str, str]:
     if val > 0:
         return {"label": "Guarded", "tone": "sage"}
     return {"label": "Clean", "tone": "neutral"}
+
+
+def build_remediation_queue(column_profiles: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Order sensitive columns into an actionable remediation priority queue."""
+    queue: List[Dict[str, Any]] = []
+    for col in column_profiles:
+        score = int(col.get("risk_score", col.get("sensitivity_score", 0)))
+        hits = int(col.get("findings_count", col.get("total_hits", 0)))
+        if hits == 0 and not col.get("is_sensitive"):
+            continue
+        badge = format_column_risk_badge(score)
+        queue.append(
+            {
+                "column_name": str(col.get("column_name", "")),
+                "hits": hits,
+                "risk_score": score,
+                "badge_label": badge["label"],
+                "badge_tone": badge["tone"],
+            }
+        )
+    return sorted(queue, key=lambda row: (-int(row["risk_score"]), -int(row["hits"]), str(row["column_name"])))
+
+
+def audit_scan_masking_health(scan: Dict[str, Any]) -> Dict[str, Any]:
+    """Assemble full masking completeness and remediation metrics for one scan."""
+    completeness = compute_masking_completeness(scan.get("findings", []))
+    queue = build_remediation_queue(scan.get("column_profiles", []))
+    return {
+        "scan_uid": scan.get("scan_uid", ""),
+        "mask_mode": scan.get("mask_mode", "partial"),
+        "upload_purged": bool(scan.get("upload_purged", 1)),
+        "completeness": completeness,
+        "remediation_queue": queue,
+    }
