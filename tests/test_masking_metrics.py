@@ -37,3 +37,21 @@ def test_column_badges_and_remediation_order():
         ]
     )
     assert [row["column_name"] for row in q] == ["SSN", "Notes"]
+
+
+def test_masking_analytics_api_routes(tmp_path):
+    class Cfg(TestConfig):
+        INSTANCE_DIR = tmp_path / "inst"
+        DATABASE_PATH = INSTANCE_DIR / "mask.db"
+        UPLOAD_FOLDER = tmp_path / "up"
+        REPORT_FOLDER = tmp_path / "rep"
+    client = create_app(Cfg).test_client()
+    tok = re.search(rb'name="csrf_token"\s+value="([^"]+)"', client.get("/upload").data).group(1).decode()
+    client.post("/upload", data={"csrf_token": tok, "mask_mode": "redacted", "file": (io.BytesIO(b"Email\nraj@example.com\n"), "m.csv")}, content_type="multipart/form-data")
+    ws = client.get("/api/analytics/masking").get_json()
+    assert ws["ok"] is True
+    assert ws["masking"]["redacted_mode_scans"] == 1
+    sid = client.get("/api/scans").get_json()["scans"][0]["id"]
+    audit = client.get(f"/api/scans/{sid}/masking-audit").get_json()
+    assert audit["ok"] is True
+    assert audit["audit"]["completeness"]["completeness_pct"] == 100.0
