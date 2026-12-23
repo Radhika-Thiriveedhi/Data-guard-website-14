@@ -18,3 +18,15 @@ def compute_masking_completeness(findings: List[Dict[str, Any]]) -> Dict[str, An
     )
     pct = round((masked_ok / total) * 100.0, 1)
     return {"total_findings": total, "properly_masked": masked_ok, "completeness_pct": pct}
+
+
+def format_column_risk_badge(score: int) -> Dict[str, str]:
+    """Map column sensitivity score (0-100) to consistent badge label and tone."""
+    val = max(0, min(100, int(score)))
+    if val >= 70:
+        return {"label": "Critical", "tone": "crimson"}
+    if val >= 40:
+        return {"label": "Moderate", "tone": "amber"}
+    if val > 0:
+        return {"label": "Guarded", "tone": "sage"}
+    return {"label": "Clean", "tone": "neutral"}
