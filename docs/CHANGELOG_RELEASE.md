@@ -7,3 +7,7 @@
 
 - Integrated `exposure_analytics.py` and `masking_metrics.py` with JSON endpoints.
 - Verified via GitHub Actions CI, offline QA scripts, and comprehensive pytest suite.
+
+## Release Status: Verified
+
+All tests, static hygiene checks, and smoke verifications pass.
