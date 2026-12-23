@@ -149,3 +149,14 @@ def api_workspace_masking():
     posture = summarize_workspace_masking_posture(scans)
     posture["grade"] = evaluate_mask_strength_grade(100.0, posture["purge_rate_pct"])
     return jsonify({"ok": True, "masking": posture})
+
+
+@api_bp.route("/scans/<int:scan_id>/masking-audit")
+def api_scan_masking_audit(scan_id: int):
+    """Return masking completeness and column remediation queue for a scan."""
+    from scanner.masking_metrics import audit_scan_masking_health
+
+    scan, err = _load_scan_or_404(scan_id)
+    if err is not None:
+        return err
+    return jsonify({"ok": True, "audit": audit_scan_masking_health(scan)})
